@@ -58,9 +58,14 @@
 
             <TabItem x:Name="OngletPersonnages" Header="Personnages">
                 <DockPanel Margin="8">
-                    <Button x:Name="ExportPersonnages" DockPanel.Dock="Bottom" HorizontalAlignment="Right"
-                            Margin="0,8,0,0" Content="Exporter les personnages..." IsEnabled="False"
-                            Click="ExporterPersonnages_Click" />
+                    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <Button x:Name="ExportPersonnages" DockPanel.Dock="Right"
+                                Content="Exporter les personnages..." IsEnabled="False"
+                                Click="ExporterPersonnages_Click" />
+                        <CheckBox x:Name="CaseObtenus" Content="N'afficher que les personnages obtenus"
+                                  IsChecked="True" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                  Checked="Filtre_Change" Unchecked="Filtre_Change" />
+                    </DockPanel>
                     <DataGrid x:Name="GrillePersonnages" Style="{StaticResource Grille}"
                               RowStyle="{StaticResource LignePersonnage}">
                         <DataGrid.Columns>
@@ -139,9 +144,14 @@
 
             <TabItem Header="Campagnes">
                 <DockPanel Margin="8">
-                    <Button x:Name="ExportCampagnes" DockPanel.Dock="Bottom" HorizontalAlignment="Right"
-                            Margin="0,8,0,0" Content="Exporter les campagnes..." IsEnabled="False"
-                            Click="ExporterCampagnes_Click" />
+                    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <Button x:Name="ExportCampagnes" DockPanel.Dock="Right"
+                                Content="Exporter les campagnes..." IsEnabled="False"
+                                Click="ExporterCampagnes_Click" />
+                        <CheckBox x:Name="CaseEntamees" Content="N'afficher que les campagnes entamées"
+                                  IsChecked="True" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                  Checked="Filtre_Change" Unchecked="Filtre_Change" />
+                    </DockPanel>
                     <DataGrid x:Name="GrilleCampagnes" Style="{StaticResource Grille}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Campagne" Binding="{Binding Nom}" Width="*" MinWidth="160" />

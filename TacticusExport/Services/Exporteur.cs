@@ -12,14 +12,16 @@ public enum Onglet { Personnages, Machines, Promotions, Campagnes }
 /// <summary>Écrit un onglet en .txt (tableau aligné) ou en .csv (s'ouvre dans Excel).</summary>
 public static class Exporteur
 {
-    public static void Ecrire(string chemin, Onglet onglet, DonneesAffichees donnees)
+    /// <param name="filtrer">Seulement les personnages obtenus ou les campagnes entamées (sans effet ailleurs).</param>
+    public static void Ecrire(string chemin, Onglet onglet, DonneesAffichees donnees, bool filtrer)
     {
         bool csv = Path.GetExtension(chemin).Equals(".csv", StringComparison.OrdinalIgnoreCase);
         // UTF-8 avec BOM : accents corrects dans Excel comme dans le Bloc-notes
-        File.WriteAllText(chemin, csv ? Csv(onglet, donnees) : Texte(onglet, donnees), new UTF8Encoding(true));
+        string contenu = csv ? Csv(onglet, donnees, filtrer) : Texte(onglet, donnees, filtrer);
+        File.WriteAllText(chemin, contenu, new UTF8Encoding(true));
     }
 
-    public static string Texte(Onglet onglet, DonneesAffichees donnees)
+    public static string Texte(Onglet onglet, DonneesAffichees donnees, bool filtrer)
     {
         var sb = new StringBuilder();
         string titre = "TACTICUS - " + Titre(onglet).ToUpper();
@@ -28,7 +30,7 @@ public static class Exporteur
 
         if (onglet == Onglet.Campagnes)
         {
-            AjouterTableau(sb, Colonnes(onglet), donnees.Campagnes.Select(Valeurs).ToList());
+            AjouterTableau(sb, Colonnes(onglet), Campagnes(donnees, filtrer).Select(Valeurs).ToList());
             return sb.ToString();
         }
         if (onglet == Onglet.Promotions)
@@ -49,6 +51,7 @@ public static class Exporteur
         sb.AppendLine().AppendLine("Une compétence au niveau 0 n'est pas encore débloquée.");
         if (onglet == Onglet.Personnages)
             sb.AppendLine("Équipement : niveau de l'objet, puis sa rareté.");
+        if (onglet == Onglet.Personnages && filtrer) return sb.ToString();
 
         sb.AppendLine().AppendLine($"NON DÉBLOQUÉS : {manquants.Count}").AppendLine();
         foreach (IGrouping<string, LignePersonnage> groupe in manquants.GroupBy(l => l.Faction))
@@ -56,11 +59,11 @@ public static class Exporteur
         return sb.ToString();
     }
 
-    public static string Csv(Onglet onglet, DonneesAffichees donnees)
+    public static string Csv(Onglet onglet, DonneesAffichees donnees, bool filtrer)
     {
         IEnumerable<string[]> lignes = onglet switch
         {
-            Onglet.Campagnes => donnees.Campagnes.Select(c =>
+            Onglet.Campagnes => Campagnes(donnees, filtrer).Select(c =>
                 new[] { c.Nom, c.Type, c.Atteint.ToString(), c.Total?.ToString() ?? "", c.Etat }),
             Onglet.Promotions => donnees.Promotions.Select(l => new[]
             {
@@ -69,7 +72,7 @@ public static class Exporteur
                 l.OrbesRequis.ToString(), l.RareteOrbes ?? "aucun", l.Alliance, l.Etat
             }),
             Onglet.Machines => donnees.Machines.Select(l => Valeurs(l, onglet)),
-            _ => donnees.Personnages.Select(l => Valeurs(l, onglet))
+            _ => donnees.Personnages.Where(l => l.Debloque || !filtrer).Select(l => Valeurs(l, onglet))
         };
         // « 12 / 75 » serait lu comme une date par Excel, d'où deux colonnes séparées
         string[] entetes = onglet switch
@@ -94,6 +97,9 @@ public static class Exporteur
         Onglet.Campagnes => "Campagnes",
         _ => "Personnages"
     };
+
+    private static IEnumerable<LigneCampagne> Campagnes(DonneesAffichees donnees, bool filtrer) =>
+        donnees.Campagnes.Where(c => c.Entamee || !filtrer);
 
     private static string[] Colonnes(Onglet onglet) => onglet switch
     {

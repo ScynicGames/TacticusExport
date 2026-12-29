@@ -39,6 +39,7 @@ public sealed class LigneCampagne
     public required string Nom { get; init; }
     public required string Type { get; init; }
     public int Atteint { get; init; }
+    public bool Entamee => Atteint > 0;
     public int? Total { get; init; }
     public string NiveauAtteint => Total is null ? $"{Atteint}" : $"{Atteint} / {Total}";
     public required string Etat { get; init; }

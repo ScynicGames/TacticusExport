@@ -62,12 +62,28 @@ public partial class MainWindow : Window
         GrilleMachines.ItemsSource = donnees.Machines;
         GrillePromotions.ItemsSource = donnees.Promotions;
         GrilleCampagnes.ItemsSource = donnees.Campagnes;
+        Filtrer();
         OngletPersonnages.Header = $"Personnages ({Compter(donnees.Personnages)})";
         OngletMachines.Header = $"Machines de guerre ({Compter(donnees.Machines)})";
         OngletPromotions.Header = $"Promotions ({donnees.Promotions.Count(l => l.Pret)} / {donnees.Promotions.Count})";
         ExportPersonnages.IsEnabled = ExportMachines.IsEnabled = true;
         ExportPromotions.IsEnabled = ExportCampagnes.IsEnabled = true;
         TexteEtat.Text = donnees.Resume;
+    }
+
+    private void Filtre_Change(object sender, RoutedEventArgs e)
+    {
+        // Se déclenche aussi pendant la création de la fenêtre, avant que les grilles existent
+        if (IsInitialized) Filtrer();
+    }
+
+    /// <summary>Masque des lignes sans toucher aux données ni au tri choisi dans la grille.</summary>
+    private void Filtrer()
+    {
+        GrillePersonnages.Items.Filter =
+            CaseObtenus.IsChecked == true ? l => l is LignePersonnage { Debloque: true } : null;
+        GrilleCampagnes.Items.Filter =
+            CaseEntamees.IsChecked == true ? l => l is LigneCampagne { Entamee: true } : null;
     }
 
     private static string Compter(List<LignePersonnage> lignes) => $"{lignes.Count(l => l.Debloque)} / {lignes.Count}";
@@ -92,7 +108,8 @@ public partial class MainWindow : Window
 
         try
         {
-            Exporteur.Ecrire(dialogue.FileName, onglet, _donnees);
+            bool filtrer = (onglet == Onglet.Campagnes ? CaseEntamees : CaseObtenus).IsChecked == true;
+            Exporteur.Ecrire(dialogue.FileName, onglet, _donnees, filtrer);
             TexteEtat.Text = $"Export enregistré : {dialogue.FileName}";
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
