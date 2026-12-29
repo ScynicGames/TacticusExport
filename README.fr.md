@@ -76,8 +76,8 @@ Il faut Windows et Visual Studio 2026 (.NET 10) avec la charge de travail « Dé
 
 ## Remerciements
 
-- [TacticusTools](https://github.com/igormicadei/TacticusTools), pour la liste des personnages et des campagnes
-- [Tacticus Planner](https://github.com/TacticusPlanner), pour les coûts de promotion et la lecture de la progression des campagnes
+- [TacticusTools](https://github.com/igormicadei/TacticusTools) (MIT), pour la liste des personnages et des campagnes
+- [Tacticus Planner](https://github.com/TacticusPlanner) (AGPL v3), pour les coûts de promotion et la lecture de la progression des campagnes
 
 ## Licence et mentions
 

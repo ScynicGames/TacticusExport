@@ -78,8 +78,8 @@ You need Windows and Visual Studio 2026 (.NET 10) with the ".NET desktop develop
 
 ## Credits
 
-- [TacticusTools](https://github.com/igormicadei/TacticusTools), for the list of characters and campaigns
-- [Tacticus Planner](https://github.com/TacticusPlanner), for promotion costs and how campaign progress is read
+- [TacticusTools](https://github.com/igormicadei/TacticusTools) (MIT), for the list of characters and campaigns
+- [Tacticus Planner](https://github.com/TacticusPlanner) (AGPL v3), for promotion costs and how campaign progress is read
 
 ## License and notices
 
