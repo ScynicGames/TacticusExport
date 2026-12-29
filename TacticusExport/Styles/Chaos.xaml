@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Chaos : Noir, rouge sang et laiton. Mêmes clés dans les trois fichiers. -->
+    <SolidColorBrush x:Key="Fond" Color="#170B0C" />
+    <SolidColorBrush x:Key="Panneau" Color="#211112" />
+    <SolidColorBrush x:Key="PanneauAlterne" Color="#2A1617" />
+    <SolidColorBrush x:Key="Survol" Color="#3A1C1D" />
+    <SolidColorBrush x:Key="Champ" Color="#120809" />
+    <SolidColorBrush x:Key="Bordure" Color="#6B2A22" />
+    <SolidColorBrush x:Key="Texte" Color="#EFE3D8" />
+    <SolidColorBrush x:Key="TexteDiscret" Color="#B09A8C" />
+    <SolidColorBrush x:Key="Lien" Color="#E8834F" />
+    <SolidColorBrush x:Key="Accent" Color="#C98A3C" />
+    <SolidColorBrush x:Key="Bouton" Color="#7E1416" />
+    <SolidColorBrush x:Key="BoutonSurvol" Color="#A31C1E" />
+    <SolidColorBrush x:Key="BoutonTexte" Color="#FBE9D2" />
+    <SolidColorBrush x:Key="Entete" Color="#3D0E10" />
+    <SolidColorBrush x:Key="EnteteTexte" Color="#D9A35B" />
+    <SolidColorBrush x:Key="Selection" Color="#7E1416" />
+    <SolidColorBrush x:Key="SelectionTexte" Color="#FFF1E0" />
+</ResourceDictionary>

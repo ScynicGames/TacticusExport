@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Imperium : Parchemin, bleu nuit et or. Mêmes clés dans les trois fichiers. -->
+    <SolidColorBrush x:Key="Fond" Color="#EFE6D0" />
+    <SolidColorBrush x:Key="Panneau" Color="#FBF6E9" />
+    <SolidColorBrush x:Key="PanneauAlterne" Color="#F3EBD6" />
+    <SolidColorBrush x:Key="Survol" Color="#EADBB4" />
+    <SolidColorBrush x:Key="Champ" Color="#FFFDF6" />
+    <SolidColorBrush x:Key="Bordure" Color="#B89B5E" />
+    <SolidColorBrush x:Key="Texte" Color="#1F1B16" />
+    <SolidColorBrush x:Key="TexteDiscret" Color="#665A47" />
+    <SolidColorBrush x:Key="Lien" Color="#7A1F1F" />
+    <SolidColorBrush x:Key="Accent" Color="#A67C1E" />
+    <SolidColorBrush x:Key="Bouton" Color="#1D3461" />
+    <SolidColorBrush x:Key="BoutonSurvol" Color="#2A4A87" />
+    <SolidColorBrush x:Key="BoutonTexte" Color="#F6E7B8" />
+    <SolidColorBrush x:Key="Entete" Color="#1D3461" />
+    <SolidColorBrush x:Key="EnteteTexte" Color="#F2D58A" />
+    <SolidColorBrush x:Key="Selection" Color="#D9BE7C" />
+    <SolidColorBrush x:Key="SelectionTexte" Color="#1F1B16" />
+</ResourceDictionary>

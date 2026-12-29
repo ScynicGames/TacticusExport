@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Navigation;
 using Microsoft.Win32;
 using TacticusExport.Api;
@@ -20,12 +21,27 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        ChoixStyle.ItemsSource = StyleFenetre.Noms;
+        ChoixStyle.SelectedItem = StyleFenetre.Lire();
 
         if (CoffreCle.Lire() is string cle)
         {
             ChampCle.Password = cle;
             CaseMemoriser.IsChecked = true;
         }
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        StyleFenetre.ColorerBarreDeTitre(this);
+    }
+
+    private void ChoixStyle_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ChoixStyle.SelectedItem is not string nom) return;
+        StyleFenetre.Appliquer(nom, this);
+        if (IsLoaded) StyleFenetre.Enregistrer(nom); // pas au démarrage : rien n'a changé
     }
 
     private async void Charger_Click(object sender, RoutedEventArgs e)
