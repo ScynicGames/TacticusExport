@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Astra Militarum : Vert olive et argent. Mêmes clés dans tous les styles. -->
+    <SolidColorBrush x:Key="Fond" Color="#20251A" />
+    <SolidColorBrush x:Key="Panneau" Color="#2A3122" />
+    <SolidColorBrush x:Key="PanneauAlterne" Color="#323A29" />
+    <SolidColorBrush x:Key="Survol" Color="#414B35" />
+    <SolidColorBrush x:Key="Champ" Color="#181C13" />
+    <SolidColorBrush x:Key="Bordure" Color="#6E7768" />
+    <SolidColorBrush x:Key="Texte" Color="#E6E9E1" />
+    <SolidColorBrush x:Key="TexteDiscret" Color="#B8BFB0" />
+    <SolidColorBrush x:Key="Lien" Color="#C9D6DE" />
+    <SolidColorBrush x:Key="Accent" Color="#C0C6C9" />
+    <SolidColorBrush x:Key="Bouton" Color="#4B5A36" />
+    <SolidColorBrush x:Key="BoutonSurvol" Color="#586A40" />
+    <SolidColorBrush x:Key="BoutonTexte" Color="#F4F6F2" />
+    <SolidColorBrush x:Key="Entete" Color="#39452A" />
+    <SolidColorBrush x:Key="EnteteTexte" Color="#D5DADC" />
+    <SolidColorBrush x:Key="Selection" Color="#66764C" />
+    <SolidColorBrush x:Key="SelectionTexte" Color="#FFFFFF" />
+</ResourceDictionary>

@@ -1,6 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Imperium : Parchemin, bleu nuit et or. Mêmes clés dans les trois fichiers. -->
+    <!-- Imperium : Parchemin, bleu nuit et or. Mêmes clés dans tous les styles. -->
     <SolidColorBrush x:Key="Fond" Color="#EFE6D0" />
     <SolidColorBrush x:Key="Panneau" Color="#FBF6E9" />
     <SolidColorBrush x:Key="PanneauAlterne" Color="#F3EBD6" />

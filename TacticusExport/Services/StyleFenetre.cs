@@ -10,8 +10,13 @@ namespace TacticusExport.Services;
 /// <summary>Change les couleurs de l'application et mémorise le style choisi.</summary>
 public static class StyleFenetre
 {
-    /// <summary>Chaque nom correspond à un fichier Styles\(nom).xaml. Le premier est le style par défaut.</summary>
-    public static readonly string[] Noms = { "Imperium", "Chaos", "Xenos" };
+    /// <summary>Chaque nom correspond à un fichier Styles\(nom sans espaces).xaml. Le premier est le style par défaut.</summary>
+    public static readonly string[] Noms =
+    {
+        "Imperium", "Chaos", "Xenos",
+        "Adepta Sororitas", "Astra Militarum", "Black Legion", "Black Templars", "Dark Angels", "Death Guard",
+        "Orks", "Thousand Sons", "Ultramarines"
+    };
 
     private const string Fichier = "style.txt";
 
@@ -28,7 +33,7 @@ public static class StyleFenetre
         // Le premier dictionnaire d'App.xaml contient les couleurs, le second l'apparence des éléments
         Application.Current.Resources.MergedDictionaries[0] = new ResourceDictionary
         {
-            Source = new Uri($"/TacticusExport;component/Styles/{nom}.xaml", UriKind.Relative)
+            Source = new Uri($"/TacticusExport;component/Styles/{nom.Replace(" ", "")}.xaml", UriKind.Relative)
         };
         ColorerBarreDeTitre(fenetre);
     }

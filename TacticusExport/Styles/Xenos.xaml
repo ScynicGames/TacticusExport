@@ -1,6 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Xenos : Noir verdâtre, jade et vert nécron. Mêmes clés dans les trois fichiers. -->
+    <!-- Xenos : Noir verdâtre, jade et vert nécron. Mêmes clés dans tous les styles. -->
     <SolidColorBrush x:Key="Fond" Color="#08191A" />
     <SolidColorBrush x:Key="Panneau" Color="#0E2425" />
     <SolidColorBrush x:Key="PanneauAlterne" Color="#143031" />

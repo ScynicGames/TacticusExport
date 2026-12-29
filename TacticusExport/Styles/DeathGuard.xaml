@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Death Guard : Kaki et bronze. Mêmes clés dans tous les styles. -->
+    <SolidColorBrush x:Key="Fond" Color="#C9C39A" />
+    <SolidColorBrush x:Key="Panneau" Color="#DDD8B6" />
+    <SolidColorBrush x:Key="PanneauAlterne" Color="#D3CDA6" />
+    <SolidColorBrush x:Key="Survol" Color="#C0B884" />
+    <SolidColorBrush x:Key="Champ" Color="#EAE6CB" />
+    <SolidColorBrush x:Key="Bordure" Color="#8A7440" />
+    <SolidColorBrush x:Key="Texte" Color="#26240F" />
+    <SolidColorBrush x:Key="TexteDiscret" Color="#474221" />
+    <SolidColorBrush x:Key="Lien" Color="#6B3A0E" />
+    <SolidColorBrush x:Key="Accent" Color="#8A5A22" />
+    <SolidColorBrush x:Key="Bouton" Color="#6E4518" />
+    <SolidColorBrush x:Key="BoutonSurvol" Color="#85551F" />
+    <SolidColorBrush x:Key="BoutonTexte" Color="#FFF3D6" />
+    <SolidColorBrush x:Key="Entete" Color="#4F4A24" />
+    <SolidColorBrush x:Key="EnteteTexte" Color="#F0CB8E" />
+    <SolidColorBrush x:Key="Selection" Color="#B08A4C" />
+    <SolidColorBrush x:Key="SelectionTexte" Color="#1C1A0A" />
+</ResourceDictionary>

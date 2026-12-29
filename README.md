@@ -23,7 +23,7 @@ By default, locked characters and campaigns you have not started are hidden. Unt
 
 Each tab can be exported as `.txt` (readable as is) or `.csv` (opens in Excel).
 
-You can choose between three color styles: **Imperium**, **Chaos** and **Xenos**. Your language and style are remembered.
+You can choose between twelve color styles: **Imperium**, **Chaos**, **Xenos**, **Adepta Sororitas**, **Astra Militarum**, **Black Legion**, **Black Templars**, **Dark Angels**, **Death Guard**, **Orks**, **Thousand Sons** and **Ultramarines**. Your language and style are remembered.
 
 The app only **reads** your data: it cannot change your account or the game.
 

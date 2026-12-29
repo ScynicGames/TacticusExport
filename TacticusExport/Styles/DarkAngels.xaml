@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Dark Angels : Blanc et vert sombre. Mêmes clés dans tous les styles. -->
+    <SolidColorBrush x:Key="Fond" Color="#EBF0EB" />
+    <SolidColorBrush x:Key="Panneau" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="PanneauAlterne" Color="#F3F7F3" />
+    <SolidColorBrush x:Key="Survol" Color="#D6E5D8" />
+    <SolidColorBrush x:Key="Champ" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Bordure" Color="#86A68C" />
+    <SolidColorBrush x:Key="Texte" Color="#14211A" />
+    <SolidColorBrush x:Key="TexteDiscret" Color="#4F6355" />
+    <SolidColorBrush x:Key="Lien" Color="#0F6B3A" />
+    <SolidColorBrush x:Key="Accent" Color="#1C7A45" />
+    <SolidColorBrush x:Key="Bouton" Color="#0F4A2A" />
+    <SolidColorBrush x:Key="BoutonSurvol" Color="#17663B" />
+    <SolidColorBrush x:Key="BoutonTexte" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Entete" Color="#0B3B21" />
+    <SolidColorBrush x:Key="EnteteTexte" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Selection" Color="#A9CFB3" />
+    <SolidColorBrush x:Key="SelectionTexte" Color="#14211A" />
+</ResourceDictionary>

@@ -1,6 +1,6 @@
 # Tacticus Export
 
-**Français** | [English](README.en.md)
+**Français** | [English](README.md)
 
 Petite application Windows gratuite qui récupère tes données du jeu **Warhammer 40,000: Tacticus** et les exporte dans un fichier lisible par tous.
 
@@ -21,7 +21,7 @@ Par défaut, les personnages non débloqués et les campagnes non entamées sont
 
 Chaque onglet s'exporte en `.txt` (à lire tel quel) ou en `.csv` (à ouvrir dans Excel).
 
-L'application existe en **français** et en **anglais**, exports compris, avec trois styles de couleurs : **Imperium**, **Chaos** et **Xenos**. Tes choix sont mémorisés.
+L'application existe en **français** et en **anglais**, exports compris, avec douze styles de couleurs : **Imperium**, **Chaos**, **Xenos**, **Adepta Sororitas**, **Astra Militarum**, **Black Legion**, **Black Templars**, **Dark Angels**, **Death Guard**, **Orks**, **Thousand Sons** et **Ultramarines**. Tes choix sont mémorisés.
 
 L'application **lit** seulement tes données : elle ne peut modifier ni ton compte ni le jeu.
 

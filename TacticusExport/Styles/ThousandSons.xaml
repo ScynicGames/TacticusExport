@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Thousand Sons : Cyan et or. Mêmes clés dans tous les styles. -->
+    <SolidColorBrush x:Key="Fond" Color="#35C3E6" />
+    <SolidColorBrush x:Key="Panneau" Color="#E3F8FD" />
+    <SolidColorBrush x:Key="PanneauAlterne" Color="#CDF1FA" />
+    <SolidColorBrush x:Key="Survol" Color="#9FE3F3" />
+    <SolidColorBrush x:Key="Champ" Color="#F7FDFF" />
+    <SolidColorBrush x:Key="Bordure" Color="#B98A22" />
+    <SolidColorBrush x:Key="Texte" Color="#04222C" />
+    <SolidColorBrush x:Key="TexteDiscret" Color="#123F4C" />
+    <SolidColorBrush x:Key="Lien" Color="#06337A" />
+    <SolidColorBrush x:Key="Accent" Color="#6F4A00" />
+    <SolidColorBrush x:Key="Bouton" Color="#006C8F" />
+    <SolidColorBrush x:Key="BoutonSurvol" Color="#00769B" />
+    <SolidColorBrush x:Key="BoutonTexte" Color="#FFF6D0" />
+    <SolidColorBrush x:Key="Entete" Color="#00607F" />
+    <SolidColorBrush x:Key="EnteteTexte" Color="#FFD56B" />
+    <SolidColorBrush x:Key="Selection" Color="#F2C84B" />
+    <SolidColorBrush x:Key="SelectionTexte" Color="#04222C" />
+</ResourceDictionary>

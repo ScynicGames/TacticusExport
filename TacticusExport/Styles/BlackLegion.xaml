@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Black Legion : Noir et or. Mêmes clés dans tous les styles. -->
+    <SolidColorBrush x:Key="Fond" Color="#0B0B0C" />
+    <SolidColorBrush x:Key="Panneau" Color="#151516" />
+    <SolidColorBrush x:Key="PanneauAlterne" Color="#1C1C1E" />
+    <SolidColorBrush x:Key="Survol" Color="#2B2922" />
+    <SolidColorBrush x:Key="Champ" Color="#060606" />
+    <SolidColorBrush x:Key="Bordure" Color="#6E5A25" />
+    <SolidColorBrush x:Key="Texte" Color="#EFEADB" />
+    <SolidColorBrush x:Key="TexteDiscret" Color="#A9A28D" />
+    <SolidColorBrush x:Key="Lien" Color="#E7C25A" />
+    <SolidColorBrush x:Key="Accent" Color="#D4A72C" />
+    <SolidColorBrush x:Key="Bouton" Color="#2A2413" />
+    <SolidColorBrush x:Key="BoutonSurvol" Color="#3D341A" />
+    <SolidColorBrush x:Key="BoutonTexte" Color="#F3D27A" />
+    <SolidColorBrush x:Key="Entete" Color="#000000" />
+    <SolidColorBrush x:Key="EnteteTexte" Color="#E3B93F" />
+    <SolidColorBrush x:Key="Selection" Color="#5A4715" />
+    <SolidColorBrush x:Key="SelectionTexte" Color="#FFF6DA" />
+</ResourceDictionary>

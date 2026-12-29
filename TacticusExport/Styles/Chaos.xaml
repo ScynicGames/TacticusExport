@@ -1,6 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Chaos : Noir, rouge sang et laiton. Mêmes clés dans les trois fichiers. -->
+    <!-- Chaos : Noir, rouge sang et laiton. Mêmes clés dans tous les styles. -->
     <SolidColorBrush x:Key="Fond" Color="#170B0C" />
     <SolidColorBrush x:Key="Panneau" Color="#211112" />
     <SolidColorBrush x:Key="PanneauAlterne" Color="#2A1617" />

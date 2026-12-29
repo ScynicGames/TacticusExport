@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Orks : Vert vif et or. Mêmes clés dans tous les styles. -->
+    <SolidColorBrush x:Key="Fond" Color="#10210B" />
+    <SolidColorBrush x:Key="Panneau" Color="#182F10" />
+    <SolidColorBrush x:Key="PanneauAlterne" Color="#1F3A15" />
+    <SolidColorBrush x:Key="Survol" Color="#2B4D1C" />
+    <SolidColorBrush x:Key="Champ" Color="#0B1807" />
+    <SolidColorBrush x:Key="Bordure" Color="#5C7A22" />
+    <SolidColorBrush x:Key="Texte" Color="#F1F3D8" />
+    <SolidColorBrush x:Key="TexteDiscret" Color="#AFBF90" />
+    <SolidColorBrush x:Key="Lien" Color="#FFD23F" />
+    <SolidColorBrush x:Key="Accent" Color="#E8B320" />
+    <SolidColorBrush x:Key="Bouton" Color="#2A7018" />
+    <SolidColorBrush x:Key="BoutonSurvol" Color="#2F7A1B" />
+    <SolidColorBrush x:Key="BoutonTexte" Color="#FFF6CC" />
+    <SolidColorBrush x:Key="Entete" Color="#24560F" />
+    <SolidColorBrush x:Key="EnteteTexte" Color="#FFD54A" />
+    <SolidColorBrush x:Key="Selection" Color="#417819" />
+    <SolidColorBrush x:Key="SelectionTexte" Color="#FFFFFF" />
+</ResourceDictionary>

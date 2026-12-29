@@ -8,6 +8,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Navigation;
+using System.Windows.Threading;
 using Microsoft.Win32;
 using TacticusExport.Api;
 using TacticusExport.Donnees;
@@ -20,6 +21,7 @@ public partial class MainWindow : Window
 {
     private readonly ClientTacticus _client = new();
     private DonneesAffichees? _donnees;
+    private readonly HashSet<DataGrid> _verifications = new();
 
     // Gardés pour refaire les lignes dans l'autre langue sans rappeler l'API
     private ReponseJoueur? _reponse;
@@ -36,7 +38,8 @@ public partial class MainWindow : Window
         {
             grille.Loaded += (_, _) => AjusterColonnes(grille);
             grille.AddHandler(ScrollViewer.ScrollChangedEvent,
-                new ScrollChangedEventHandler((_, e) => OccuperLargeur(grille, e.ViewportWidth)));
+                new ScrollChangedEventHandler((_, _) => VerifierLargeur(grille)));
+            grille.SizeChanged += (_, _) => VerifierLargeur(grille);
         }
         ChoixLangue.ItemsSource = Langue.Noms;
         ChoixLangue.SelectedIndex = Actuelle.Anglais ? 1 : 0;
@@ -92,9 +95,26 @@ public partial class MainWindow : Window
         // Dans un onglet masqué, rien n'est mesurable : l'événement Loaded s'en charge à son ouverture
         if (!grille.IsLoaded) return;
 
+        grille.Columns[0].MinWidth = LargeurDesNoms(grille);
         Remesurer(grille.Columns.Where(c => c.Width.IsAuto), DataGridLength.Auto);
         grille.UpdateLayout();
         Remesurer(grille.Columns.Where(c => c.Width.IsStar), new DataGridLength(1, DataGridLengthUnitType.Star));
+    }
+
+    /// <summary>
+    /// Attend que WPF ait fini de répartir les colonnes. Corriger pendant son calcul le relancerait sans fin et
+    /// bloquerait la fenêtre : une seule vérification à la fois, et celles qu'elle provoque sont ignorées.
+    /// </summary>
+    private void VerifierLargeur(DataGrid grille)
+    {
+        if (!_verifications.Add(grille)) return;
+
+        Dispatcher.InvokeAsync(() =>
+        {
+            OccuperLargeur(grille, LargeurVisible(grille));
+            grille.UpdateLayout();
+            _verifications.Remove(grille);
+        }, DispatcherPriority.Background);
     }
 
     /// <summary>
@@ -116,6 +136,27 @@ public partial class MainWindow : Window
         grille.UpdateLayout();
         Remesurer(grille.Columns.Where(c => c.Width.IsStar), new DataGridLength(1, DataGridLengthUnitType.Star));
     }
+
+    /// <summary>
+    /// WPF ne mesure que les lignes visibles : sans ce calcul, la première colonne s'élargirait en défilant.
+    /// </summary>
+    private static double LargeurDesNoms(DataGrid grille)
+    {
+        DataGridColumn colonne = grille.Columns[0];
+        var texte = new TextBlock { FontFamily = grille.FontFamily, FontSize = grille.FontSize };
+        double largeur = 0;
+        foreach (object ligne in grille.Items)
+        {
+            texte.Text = colonne.OnCopyingCellClipboardContent(ligne)?.ToString();
+            texte.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            largeur = Math.Max(largeur, texte.DesiredSize.Width);
+        }
+        return Math.Ceiling(largeur) + 6; // marges de la cellule
+    }
+
+    /// <summary>Largeur sans la barre de défilement.</summary>
+    private static double LargeurVisible(DataGrid grille) =>
+        grille.Template.FindName("DG_ScrollViewer", grille) is ScrollViewer zone ? zone.ViewportWidth : 0;
 
     private static void Remesurer(IEnumerable<DataGridColumn> colonnes, DataGridLength largeur)
     {
@@ -212,7 +253,6 @@ public partial class MainWindow : Window
         grille.Items.SortDescriptions.Clear();
         foreach (SortDescription tri in tris) grille.Items.SortDescriptions.Add(tri);
         for (int i = 0; i < sens.Length; i++) grille.Columns[i].SortDirection = sens[i];
-        AjusterColonnes(grille);
     }
 
     private void Filtre_Change(object sender, RoutedEventArgs e)
@@ -221,13 +261,14 @@ public partial class MainWindow : Window
         if (IsInitialized) Filtrer();
     }
 
-    /// <summary>Masque des lignes sans toucher aux données ni au tri choisi dans la grille.</summary>
+    /// <summary>Masque des lignes sans toucher aux données ni au tri choisi, puis ajuste les colonnes à ce qui reste.</summary>
     private void Filtrer()
     {
         GrillePersonnages.Items.Filter =
             CaseObtenus.IsChecked == true ? l => l is LignePersonnage { Debloque: true } : null;
         GrilleCampagnes.Items.Filter =
             CaseEntamees.IsChecked == true ? l => l is LigneCampagne { Entamee: true } : null;
+        foreach (DataGrid grille in Grilles) AjusterColonnes(grille);
     }
 
     private static string Compter(List<LignePersonnage> lignes) => $"{lignes.Count(l => l.Debloque)} / {lignes.Count}";

@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Adepta Sororitas : Blanc et rouge. Mêmes clés dans tous les styles. -->
+    <SolidColorBrush x:Key="Fond" Color="#F3EEEC" />
+    <SolidColorBrush x:Key="Panneau" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="PanneauAlterne" Color="#FAF3F2" />
+    <SolidColorBrush x:Key="Survol" Color="#F5DAD8" />
+    <SolidColorBrush x:Key="Champ" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Bordure" Color="#C98F8C" />
+    <SolidColorBrush x:Key="Texte" Color="#241616" />
+    <SolidColorBrush x:Key="TexteDiscret" Color="#6E5654" />
+    <SolidColorBrush x:Key="Lien" Color="#A3121C" />
+    <SolidColorBrush x:Key="Accent" Color="#B3131F" />
+    <SolidColorBrush x:Key="Bouton" Color="#A3121C" />
+    <SolidColorBrush x:Key="BoutonSurvol" Color="#C41C28" />
+    <SolidColorBrush x:Key="BoutonTexte" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Entete" Color="#8C0F18" />
+    <SolidColorBrush x:Key="EnteteTexte" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Selection" Color="#E9B4B1" />
+    <SolidColorBrush x:Key="SelectionTexte" Color="#241616" />
+</ResourceDictionary>
