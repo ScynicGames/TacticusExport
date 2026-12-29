@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:s="clr-namespace:TacticusExport.Services"
-        Title="Tacticus Export" Width="1180" Height="720" MinWidth="760" MinHeight="420"
+        Title="Tacticus Export" Width="1180" Height="720" MinWidth="940" MinHeight="420"
         WindowStartupLocation="CenterScreen" FontSize="13" Style="{StaticResource Fenetre}">
 
     <DockPanel Margin="14">
@@ -11,6 +11,9 @@
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
             <Button x:Name="BoutonCharger" DockPanel.Dock="Right" Content="{s:Texte 'Récupérer mes données', 'Load my data'}"
                     IsDefault="True" Click="Charger_Click" />
+            <Button x:Name="BoutonEffacer" DockPanel.Dock="Right" Margin="0,0,8,0"
+                    Content="{s:Texte 'Effacer la clé', 'Erase key'}" Click="Effacer_Click"
+                    ToolTip="{s:Texte 'Supprime la clé enregistrée sur ce PC', 'Deletes the key saved on this PC'}" />
             <CheckBox x:Name="CaseMemoriser" DockPanel.Dock="Right" Content="{s:Texte 'Mémoriser la clé', 'Remember key'}"
                       VerticalAlignment="Center" Margin="12,0" />
             <TextBlock DockPanel.Dock="Left" Text="{s:Texte 'Clé API :', 'API key:'}" VerticalAlignment="Center" Margin="0,0,8,0" />
@@ -33,6 +36,9 @@
                            RequestNavigate="Lien_RequestNavigate"><Run
                     Text="{s:Texte 'Créer ma clé sur le site de Tacticus', 'Create my key on the Tacticus website'}" /></Hyperlink>
                 <Run Text="{s:Texte ' (droit « Player »)', ' (“Player” permission)'}" Foreground="{DynamicResource TexteDiscret}" />
+                <Run Text=" · " Foreground="{DynamicResource TexteDiscret}" />
+                <Hyperlink Click="APropos_Click" Foreground="{DynamicResource TexteDiscret}"><Run
+                    Text="{s:Texte 'À propos et confidentialité', 'About and privacy'}" /></Hyperlink>
             </TextBlock>
         </DockPanel>
 

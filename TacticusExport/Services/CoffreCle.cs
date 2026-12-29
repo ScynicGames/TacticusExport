@@ -14,6 +14,9 @@ public static class CoffreCle
     private static readonly string Fichier = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TacticusExport", "cle.dat");
 
+    /// <summary>Vrai même si le fichier est illisible : il doit pouvoir être effacé.</summary>
+    public static bool Existe => File.Exists(Fichier);
+
     public static string? Lire()
     {
         try

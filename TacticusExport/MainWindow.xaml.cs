@@ -48,6 +48,7 @@ public partial class MainWindow : Window
             ChampCle.Password = cle;
             CaseMemoriser.IsChecked = true;
         }
+        BoutonEffacer.IsEnabled = CoffreCle.Existe;
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -151,7 +152,38 @@ public partial class MainWindow : Window
         finally
         {
             BoutonCharger.IsEnabled = true;
+            BoutonEffacer.IsEnabled = CoffreCle.Existe;
         }
+    }
+
+    private void Effacer_Click(object sender, RoutedEventArgs e) => EffacerCle(this);
+
+    private void APropos_Click(object sender, RoutedEventArgs e) =>
+        new AProposWindow(EffacerCle) { Owner = this }.ShowDialog();
+
+    /// <param name="parent">Fenêtre depuis laquelle on efface : celle-ci ou « À propos ».</param>
+    private void EffacerCle(Window parent)
+    {
+        string titre = T("Effacer la clé", "Erase key");
+        if (MessageBox.Show(parent, T("Effacer la clé API enregistrée sur ce PC ?\n\nElle restera valable sur le site de Tacticus.",
+                    "Erase the API key saved on this PC?\n\nIt will remain valid on the Tacticus website."),
+                titre, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+
+        try
+        {
+            CoffreCle.Effacer();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(parent, T("Impossible d'effacer la clé.", "Cannot erase the key.") + "\n\n" + ex.Message,
+                titre, MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        ChampCle.Clear();
+        CaseMemoriser.IsChecked = false;
+        BoutonEffacer.IsEnabled = false;
+        Etat(() => T("Clé effacée de ce PC.", "Key erased from this PC."));
     }
 
     private void Afficher(DonneesAffichees donnees)
@@ -233,7 +265,10 @@ public partial class MainWindow : Window
         }
     }
 
-    private void Lien_RequestNavigate(object sender, RequestNavigateEventArgs e)
+    private void Lien_RequestNavigate(object sender, RequestNavigateEventArgs e) => OuvrirLien(e);
+
+    /// <summary>Ouvre l'adresse dans le navigateur.</summary>
+    internal static void OuvrirLien(RequestNavigateEventArgs e)
     {
         Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
         e.Handled = true;

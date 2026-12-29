@@ -34,7 +34,8 @@ public sealed class ClientTacticus
 
     public ClientTacticus(HttpMessageHandler? gestionnaire = null)
     {
-        _http = gestionnaire is null ? new HttpClient() : new HttpClient(gestionnaire);
+        // Sans redirection : la clé ne peut partir vers aucune autre adresse
+        _http = new HttpClient(gestionnaire ?? new HttpClientHandler { AllowAutoRedirect = false });
         _http.Timeout = TimeSpan.FromSeconds(30);
     }
 

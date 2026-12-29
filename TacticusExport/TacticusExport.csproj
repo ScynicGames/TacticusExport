@@ -12,6 +12,11 @@
     <Platforms>AnyCPU;x64</Platforms>
   </PropertyGroup>
 
+  <!-- Icône affichée dans la fenêtre « À propos » -->
+  <ItemGroup>
+    <Resource Include="icone.ico" />
+  </ItemGroup>
+
   <!-- Listes modifiables à la main, copiées à côté de l'exécutable -->
   <ItemGroup>
     <None Update="Donnees\personnages.json" CopyToOutputDirectory="PreserveNewest" />
