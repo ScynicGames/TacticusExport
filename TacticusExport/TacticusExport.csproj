@@ -12,6 +12,12 @@
     <Platforms>AnyCPU;x64</Platforms>
   </PropertyGroup>
 
+  <!-- Version à distribuer : sans fichier .pdb ni chemin du projet, qui contient le nom de l'utilisateur Windows.
+       Pas en Debug, où Visual Studio en a besoin pour les points d'arrêt. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
   <!-- Icône affichée dans la fenêtre « À propos » -->
   <ItemGroup>
     <Resource Include="icone.ico" />
