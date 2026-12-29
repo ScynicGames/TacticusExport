@@ -15,9 +15,13 @@ Petite application Windows gratuite qui récupère tes données du jeu **Warhamm
 | **Personnages** | Débloqué ou non, niveau, rareté, rang, compétences active et passive, niveau des équipements |
 | **Machines de guerre** | Débloquée ou non, rareté, compétences principale et secondaire |
 | **Campagnes** | Niveau atteint dans chaque campagne |
-| **Promotions** | Personnages qui ont assez de shards pour leur prochaine étape, orbes possédés et requis |
+| **Promotions** | Personnages et machines de guerre qui ont assez de shards pour leur prochaine étape, orbes possédés et requis |
+
+Par défaut, les personnages non débloqués et les campagnes non entamées sont masqués. Décoche la case en bas de l'onglet pour tout afficher. Les exports tiennent compte de ce choix.
 
 Chaque onglet s'exporte en `.txt` (à lire tel quel) ou en `.csv` (à ouvrir dans Excel).
+
+L'application existe en **français** et en **anglais**, exports compris, avec trois styles de couleurs : **Imperium**, **Chaos** et **Xenos**. Tes choix sont mémorisés.
 
 L'application **lit** seulement tes données : elle ne peut modifier ni ton compte ni le jeu.
 
@@ -29,13 +33,14 @@ L'application **lit** seulement tes données : elle ne peut modifier ni ton comp
 
 **Windows affiche « éditeur inconnu » ?** C'est normal : l'application n'est pas signée, car un certificat de signature est généralement payant. Clique sur « Informations complémentaires », puis « Exécuter quand même ». Si tu préfères, tu peux lire le code et le compiler toi-même (voir plus bas).
 
-**Windows demande d'installer .NET ?** Accepte : c'est un composant gratuit de Microsoft, nécessaire à l'application.
+**Windows demande d'installer .NET ?** Accepte : « .NET 10 Desktop Runtime » est un composant gratuit de Microsoft, nécessaire à l'application.
 
 ## Utilisation
 
 1. Crée une clé API sur le site officiel : <https://api.tacticusgame.com/settings>. Seul le droit **Player** est nécessaire.
 2. Colle la clé dans l'application.
 3. Clique sur **Récupérer mes données**.
+4. Pour enregistrer un onglet, clique sur son bouton **Exporter...**.
 
 ## Que devient ma clé API ?
 
@@ -44,7 +49,7 @@ L'application **lit** seulement tes données : elle ne peut modifier ni ton comp
 - Elle n'est **enregistrée que si tu coches « Mémoriser la clé »**. Windows la chiffre alors pour ta session, dans `%AppData%\TacticusExport\cle.dat`. Ce fichier est inutilisable depuis un autre PC ou un autre compte Windows.
 - Elle n'apparaît **pas** dans les fichiers exportés.
 
-**Pour l'effacer :** supprime le fichier `cle.dat`, ou décoche la case puis récupère de nouveau tes données.
+**Pour l'effacer :** clique sur **Effacer la clé**, à côté de « Récupérer mes données ». Elle est supprimée de ton PC, mais reste valable sur le site de Tacticus tant que tu ne l'y supprimes pas.
 
 **Quelques précautions :** ne partage jamais ta clé, même pour demander de l'aide, et cache-la sur tes captures d'écran. En cas de doute, supprime-la sur le site de Tacticus et crées-en une autre. Le chiffrement ne protège pas contre un logiciel malveillant déjà actif dans ta session Windows.
 
@@ -67,7 +72,7 @@ Ouvre une *issue* sur cette page en décrivant ce que tu vois et ce que tu atten
 
 ## Compiler le code
 
-Il faut Windows et Visual Studio avec la charge de travail « Développement .NET Desktop ». Ouvre `TacticusExport.sln` et lance avec F5. Le projet n'utilise aucun paquet externe.
+Il faut Windows et Visual Studio 2026 (.NET 10) avec la charge de travail « Développement .NET Desktop ». Ouvre `TacticusExport.sln` et lance avec F5. Le projet n'utilise aucun paquet externe.
 
 ## Remerciements
 
