@@ -1,0 +1,106 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using TacticusExport.Donnees;
+
+namespace TacticusExport.Services;
+
+public enum Onglet { Personnages, Machines, Campagnes }
+
+/// <summary>Écrit un onglet en .txt (tableau aligné) ou en .csv (s'ouvre dans Excel).</summary>
+public static class Exporteur
+{
+    public static void Ecrire(string chemin, Onglet onglet, DonneesAffichees donnees)
+    {
+        bool csv = Path.GetExtension(chemin).Equals(".csv", StringComparison.OrdinalIgnoreCase);
+        // UTF-8 avec BOM : accents corrects dans Excel comme dans le Bloc-notes
+        File.WriteAllText(chemin, csv ? Csv(onglet, donnees) : Texte(onglet, donnees), new UTF8Encoding(true));
+    }
+
+    public static string Texte(Onglet onglet, DonneesAffichees donnees)
+    {
+        var sb = new StringBuilder();
+        string titre = "TACTICUS - " + Titre(onglet).ToUpper();
+        sb.AppendLine(titre).AppendLine(new string('=', titre.Length));
+        sb.AppendLine(donnees.Resume).AppendLine();
+
+        if (onglet == Onglet.Campagnes)
+        {
+            AjouterTableau(sb, Colonnes(onglet), donnees.Campagnes.Select(Valeurs).ToList());
+            return sb.ToString();
+        }
+
+        List<LignePersonnage> lignes = onglet == Onglet.Machines ? donnees.Machines : donnees.Personnages;
+        List<LignePersonnage> debloques = lignes.Where(l => l.Debloque).ToList();
+        List<LignePersonnage> manquants = lignes.Where(l => !l.Debloque).ToList();
+
+        sb.AppendLine($"DÉBLOQUÉS : {debloques.Count} sur {lignes.Count}").AppendLine();
+        // La colonne « Débloqué » est inutile ici : les deux groupes sont séparés
+        AjouterTableau(sb, Colonnes(onglet).Where(c => c != "Débloqué").ToArray(),
+            debloques.Select(l => Valeurs(l, onglet).Where((_, i) => i != 1).ToArray()).ToList());
+        sb.AppendLine().AppendLine("Une compétence au niveau 0 n'est pas encore débloquée.");
+        if (onglet == Onglet.Personnages)
+            sb.AppendLine("Équipement : niveau de l'objet, puis sa rareté.");
+
+        sb.AppendLine().AppendLine($"NON DÉBLOQUÉS : {manquants.Count}").AppendLine();
+        foreach (IGrouping<string, LignePersonnage> groupe in manquants.GroupBy(l => l.Faction))
+            sb.AppendLine($"{groupe.Key} : {string.Join(", ", groupe.Select(l => l.Nom))}");
+        return sb.ToString();
+    }
+
+    public static string Csv(Onglet onglet, DonneesAffichees donnees)
+    {
+        IEnumerable<string[]> lignes = onglet switch
+        {
+            Onglet.Campagnes => donnees.Campagnes.Select(c =>
+                new[] { c.Nom, c.Type, c.Atteint.ToString(), c.Total?.ToString() ?? "", c.Etat }),
+            Onglet.Machines => donnees.Machines.Select(l => Valeurs(l, onglet)),
+            _ => donnees.Personnages.Select(l => Valeurs(l, onglet))
+        };
+        // « 12 / 75 » serait lu comme une date par Excel, d'où deux colonnes séparées
+        string[] entetes = onglet == Onglet.Campagnes
+            ? new[] { "Campagne", "Type", "Niveau atteint", "Nombre de combats", "État" }
+            : Colonnes(onglet);
+
+        var sb = new StringBuilder();
+        foreach (string[] ligne in lignes.Prepend(entetes))
+            sb.AppendLine(string.Join(";", ligne.Select(v => "\"" + v.Replace("\"", "\"\"") + "\"")));
+        return sb.ToString();
+    }
+
+    public static string Titre(Onglet onglet) => onglet switch
+    {
+        Onglet.Machines => "Machines de guerre",
+        Onglet.Campagnes => "Campagnes",
+        _ => "Personnages"
+    };
+
+    private static string[] Colonnes(Onglet onglet) => onglet switch
+    {
+        Onglet.Campagnes => new[] { "Campagne", "Type", "Niveau atteint", "État" },
+        Onglet.Machines => new[] { "Nom", "Débloqué", "Faction", "Rareté", "Comp. principale", "Comp. secondaire" },
+        _ => new[] { "Nom", "Débloqué", "Faction", "Niveau", "Rareté", "Rang", "Comp. active", "Comp. passive",
+                     "Équipement 1", "Équipement 2", "Équipement 3" }
+    };
+
+    private static string[] Valeurs(LignePersonnage l, Onglet onglet) => onglet == Onglet.Machines
+        ? new[] { l.Nom, l.DebloqueTexte, l.Faction, l.Rarete ?? "-", N(l.CompetenceActive), N(l.CompetencePassive) }
+        : new[] { l.Nom, l.DebloqueTexte, l.Faction, N(l.Niveau), l.Rarete ?? "-", l.Rang ?? "-",
+                  N(l.CompetenceActive), N(l.CompetencePassive), l.Equip1 ?? "-", l.Equip2 ?? "-", l.Equip3 ?? "-" };
+
+    private static string[] Valeurs(LigneCampagne c) => new[] { c.Nom, c.Type, c.NiveauAtteint, c.Etat };
+
+    private static string N(int? valeur) => valeur?.ToString() ?? "-";
+
+    private static void AjouterTableau(StringBuilder sb, string[] entetes, List<string[]> lignes)
+    {
+        int[] largeurs = entetes.Select((e, i) => lignes.Select(l => l[i].Length).Append(e.Length).Max()).ToArray();
+        string Ligne(string[] v) => string.Join("  ", v.Select((t, i) => t.PadRight(largeurs[i]))).TrimEnd();
+
+        sb.AppendLine(Ligne(entetes));
+        sb.AppendLine(string.Join("  ", largeurs.Select(l => new string('-', l))));
+        foreach (string[] ligne in lignes) sb.AppendLine(Ligne(ligne));
+    }
+}

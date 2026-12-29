@@ -1,0 +1,130 @@
+<Window x:Class="TacticusExport.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Tacticus Export" Width="1180" Height="720" MinWidth="760" MinHeight="420"
+        WindowStartupLocation="CenterScreen" FontSize="13">
+
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="14,5" />
+        </Style>
+
+        <Style x:Key="Grille" TargetType="DataGrid">
+            <Setter Property="AutoGenerateColumns" Value="False" />
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="CanUserReorderColumns" Value="False" />
+            <Setter Property="HeadersVisibility" Value="Column" />
+            <Setter Property="GridLinesVisibility" Value="Horizontal" />
+            <Setter Property="HorizontalGridLinesBrush" Value="#E3E3E3" />
+            <Setter Property="AlternatingRowBackground" Value="#F7F8FA" />
+            <Setter Property="RowHeight" Value="26" />
+            <Setter Property="BorderBrush" Value="#D0D0D0" />
+        </Style>
+
+        <!-- Les personnages non débloqués sont grisés ; le survol montre le nom des équipements -->
+        <Style x:Key="LignePersonnage" TargetType="DataGridRow">
+            <Setter Property="ToolTip" Value="{Binding DetailEquipement}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Debloque}" Value="False">
+                    <Setter Property="Foreground" Value="#8A8A8A" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel Margin="14">
+
+        <!-- Clé API -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+            <Button x:Name="BoutonCharger" DockPanel.Dock="Right" Content="Récupérer mes données"
+                    IsDefault="True" Click="Charger_Click" />
+            <CheckBox x:Name="CaseMemoriser" DockPanel.Dock="Right" Content="Mémoriser la clé"
+                      VerticalAlignment="Center" Margin="12,0" />
+            <TextBlock DockPanel.Dock="Left" Text="Clé API :" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <PasswordBox x:Name="ChampCle" Padding="4" VerticalContentAlignment="Center" />
+        </DockPanel>
+
+        <TextBlock DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Hyperlink NavigateUri="https://api.tacticusgame.com/settings"
+                       RequestNavigate="Lien_RequestNavigate">Créer ma clé sur le site de Tacticus</Hyperlink>
+            <Run Text=" (droit « Player »)" Foreground="#666666" />
+        </TextBlock>
+
+        <TextBlock x:Name="TexteEtat" DockPanel.Dock="Bottom" Margin="0,10,0,0" TextWrapping="Wrap"
+                   Text="Saisis ta clé API puis clique sur « Récupérer mes données »." />
+
+        <TabControl x:Name="Onglets">
+
+            <TabItem x:Name="OngletPersonnages" Header="Personnages">
+                <DockPanel Margin="8">
+                    <Button x:Name="ExportPersonnages" DockPanel.Dock="Bottom" HorizontalAlignment="Right"
+                            Margin="0,8,0,0" Content="Exporter les personnages..." IsEnabled="False"
+                            Click="ExporterPersonnages_Click" />
+                    <DataGrid x:Name="GrillePersonnages" Style="{StaticResource Grille}"
+                              RowStyle="{StaticResource LignePersonnage}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="*" MinWidth="110" />
+                            <DataGridTextColumn Header="Débloqué" Binding="{Binding DebloqueTexte}" />
+                            <DataGridTextColumn Header="Faction" Binding="{Binding Faction}" />
+                            <DataGridTextColumn Header="Niveau" Binding="{Binding Niveau, TargetNullValue=-}" />
+                            <DataGridTextColumn Header="Rareté" Binding="{Binding Rarete, TargetNullValue=-}"
+                                                SortMemberPath="RareteOrdre" />
+                            <DataGridTextColumn Header="Rang" Binding="{Binding Rang, TargetNullValue=-}"
+                                                SortMemberPath="RangOrdre" />
+                            <DataGridTextColumn Header="Comp. active"
+                                                Binding="{Binding CompetenceActive, TargetNullValue=-}" />
+                            <DataGridTextColumn Header="Comp. passive"
+                                                Binding="{Binding CompetencePassive, TargetNullValue=-}" />
+                            <DataGridTextColumn Header="Équipement 1" Binding="{Binding Equip1, TargetNullValue=-}"
+                                                SortMemberPath="Equip1Niveau" />
+                            <DataGridTextColumn Header="Équipement 2" Binding="{Binding Equip2, TargetNullValue=-}"
+                                                SortMemberPath="Equip2Niveau" />
+                            <DataGridTextColumn Header="Équipement 3" Binding="{Binding Equip3, TargetNullValue=-}"
+                                                SortMemberPath="Equip3Niveau" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem x:Name="OngletMachines" Header="Machines de guerre">
+                <DockPanel Margin="8">
+                    <Button x:Name="ExportMachines" DockPanel.Dock="Bottom" HorizontalAlignment="Right"
+                            Margin="0,8,0,0" Content="Exporter les machines de guerre..." IsEnabled="False"
+                            Click="ExporterMachines_Click" />
+                    <DataGrid x:Name="GrilleMachines" Style="{StaticResource Grille}"
+                              RowStyle="{StaticResource LignePersonnage}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="*" MinWidth="110" />
+                            <DataGridTextColumn Header="Débloqué" Binding="{Binding DebloqueTexte}" />
+                            <DataGridTextColumn Header="Faction" Binding="{Binding Faction}" />
+                            <DataGridTextColumn Header="Rareté" Binding="{Binding Rarete, TargetNullValue=-}"
+                                                SortMemberPath="RareteOrdre" />
+                            <DataGridTextColumn Header="Comp. principale"
+                                                Binding="{Binding CompetenceActive, TargetNullValue=-}" />
+                            <DataGridTextColumn Header="Comp. secondaire"
+                                                Binding="{Binding CompetencePassive, TargetNullValue=-}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="Campagnes">
+                <DockPanel Margin="8">
+                    <Button x:Name="ExportCampagnes" DockPanel.Dock="Bottom" HorizontalAlignment="Right"
+                            Margin="0,8,0,0" Content="Exporter les campagnes..." IsEnabled="False"
+                            Click="ExporterCampagnes_Click" />
+                    <DataGrid x:Name="GrilleCampagnes" Style="{StaticResource Grille}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Campagne" Binding="{Binding Nom}" Width="*" MinWidth="160" />
+                            <DataGridTextColumn Header="Type" Binding="{Binding Type}" />
+                            <DataGridTextColumn Header="Niveau atteint" Binding="{Binding NiveauAtteint}"
+                                                SortMemberPath="Atteint" />
+                            <DataGridTextColumn Header="État" Binding="{Binding Etat}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+        </TabControl>
+    </DockPanel>
+</Window>
