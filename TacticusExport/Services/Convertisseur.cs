@@ -51,6 +51,7 @@ public static class Convertisseur
             Resume = Resume(reponse),
             Personnages = Trier(personnages),
             Machines = Trier(machines),
+            Promotions = LignesPromotions(unites, fiches, joueur.Inventory?.Orbs, catalogue.CoutsPromotion),
             Campagnes = LignesCampagnes(joueur.Progress?.Campaigns ?? new List<Campagne>(), catalogue.Campagnes)
         };
     }
@@ -126,6 +127,67 @@ public static class Convertisseur
         "Mythic" => "Mythique",
         null => "?",
         _ => rarete
+    };
+
+    private static List<LignePromotion> LignesPromotions(List<Unite> unites, Dictionary<string, FichePersonnage> fiches,
+        Dictionary<string, List<Orbe>?>? orbes, List<CoutPromotion> couts)
+    {
+        var lignes = new List<LignePromotion>();
+        foreach (Unite unite in unites)
+        {
+            // Pas de coût pour l'étape suivante : l'unité est au maximum
+            CoutPromotion? cout = couts.FirstOrDefault(c => c.Index == unite.ProgressionIndex + 1);
+            if (cout is null) continue;
+
+            bool mythique = cout.MythicShards > 0;
+            int possedes = mythique ? unite.MythicShards : unite.Shards;
+            int requis = mythique ? cout.MythicShards : cout.Shards;
+            if (possedes < requis) continue;
+
+            fiches.TryGetValue(unite.Id, out FichePersonnage? fiche);
+            lignes.Add(new LignePromotion
+            {
+                Nom = fiche?.Nom ?? unite.Name ?? unite.Id,
+                Faction = fiche?.Faction ?? unite.Faction ?? "(inconnue)",
+                RareteOrdre = unite.ProgressionIndex,
+                Rarete = Rarete(unite.ProgressionIndex),
+                ProchaineEtape = ProchaineEtape(unite.ProgressionIndex),
+                ShardsPossedes = possedes,
+                ShardsRequis = requis,
+                ShardsMythiques = mythique,
+                Alliance = Alliance(unite.GrandAlliance),
+                RareteOrbes = cout.Orbes == 0 ? null : RareteApi(cout.RareteOrbes),
+                OrbesPossedes = cout.Orbes == 0 ? 0 : NombreOrbes(orbes, unite.GrandAlliance, cout.RareteOrbes),
+                OrbesRequis = cout.Orbes
+            });
+        }
+
+        return lignes
+            .OrderByDescending(l => l.Pret)
+            .ThenBy(l => l.Faction, StringComparer.CurrentCulture)
+            .ThenBy(l => l.Nom, StringComparer.CurrentCulture)
+            .ToList();
+    }
+
+    /// <summary>Un changement de rareté est une transcendance, sinon c'est une promotion d'une étoile.</summary>
+    private static string ProchaineEtape(int progression)
+    {
+        string suivante = Rarete(progression + 1);
+        return suivante == Rarete(progression) ? "Promotion : +1 étoile" : $"Transcendance : {suivante}";
+    }
+
+    /// <summary>Alliance ou rareté absente de la réponse = 0 orbe.</summary>
+    private static int NombreOrbes(Dictionary<string, List<Orbe>?>? orbes, string? alliance, string? rarete)
+    {
+        if (orbes is null || alliance is null || !orbes.TryGetValue(alliance, out List<Orbe>? liste)) return 0;
+        return liste?.Where(o => o.Rarity == rarete).Sum(o => o.Amount) ?? 0;
+    }
+
+    private static string Alliance(string? alliance) => alliance switch
+    {
+        "Imperial" => "Impérial",
+        null => "alliance inconnue",
+        _ => alliance
     };
 
     private static List<LigneCampagne> LignesCampagnes(List<Campagne> recues, List<FicheCampagne> fiches)

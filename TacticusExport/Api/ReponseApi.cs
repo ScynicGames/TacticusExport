@@ -41,6 +41,9 @@ public sealed class Unite
     public string? Name { get; set; }
     public string? Faction { get; set; }
 
+    /// <summary>Imperial, Xenos ou Chaos.</summary>
+    public string? GrandAlliance { get; set; }
+
     /// <summary>0 = Commun, 3 = Peu commun, 6 = Rare, 9 = Épique, 12 = Légendaire, 16 = Mythique.</summary>
     public int ProgressionIndex { get; set; }
 
@@ -48,6 +51,11 @@ public sealed class Unite
 
     /// <summary>0 = Pierre I ... 17 = Diamant III, puis Adamantine.</summary>
     public int Rank { get; set; }
+
+    public int Shards { get; set; }
+
+    /// <summary>Remplacent les shards ordinaires à partir de la transcendance mythique.</summary>
+    public int MythicShards { get; set; }
 
     public List<Competence>? Abilities { get; set; }
     public List<Equipement>? Items { get; set; }
@@ -73,6 +81,15 @@ public sealed class Equipement
 public sealed class Inventaire
 {
     public List<Fragment>? Shards { get; set; }
+
+    /// <summary>Orbes par alliance (Imperial, Xenos, Chaos). Une alliance absente = aucun orbe.</summary>
+    public Dictionary<string, List<Orbe>?>? Orbs { get; set; }
+}
+
+public sealed class Orbe
+{
+    public string? Rarity { get; set; }
+    public int Amount { get; set; }
 }
 
 /// <summary>Fragments de personnage. L'Id est celui du personnage.</summary>

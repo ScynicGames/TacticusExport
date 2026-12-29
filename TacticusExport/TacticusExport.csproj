@@ -15,6 +15,7 @@
   <ItemGroup>
     <None Update="Donnees\personnages.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Donnees\campagnes.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Donnees\couts-promotion.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,21 @@
+[
+  {"index": 1, "shards": 10, "mythicShards": 0, "orbes": 0, "rareteOrbes": null},
+  {"index": 2, "shards": 15, "mythicShards": 0, "orbes": 0, "rareteOrbes": null},
+  {"index": 3, "shards": 15, "mythicShards": 0, "orbes": 10, "rareteOrbes": "Uncommon"},
+  {"index": 4, "shards": 15, "mythicShards": 0, "orbes": 0, "rareteOrbes": null},
+  {"index": 5, "shards": 15, "mythicShards": 0, "orbes": 0, "rareteOrbes": null},
+  {"index": 6, "shards": 20, "mythicShards": 0, "orbes": 10, "rareteOrbes": "Rare"},
+  {"index": 7, "shards": 30, "mythicShards": 0, "orbes": 0, "rareteOrbes": null},
+  {"index": 8, "shards": 40, "mythicShards": 0, "orbes": 0, "rareteOrbes": null},
+  {"index": 9, "shards": 50, "mythicShards": 0, "orbes": 10, "rareteOrbes": "Epic"},
+  {"index": 10, "shards": 65, "mythicShards": 0, "orbes": 0, "rareteOrbes": null},
+  {"index": 11, "shards": 85, "mythicShards": 0, "orbes": 0, "rareteOrbes": null},
+  {"index": 12, "shards": 100, "mythicShards": 0, "orbes": 10, "rareteOrbes": "Legendary"},
+  {"index": 13, "shards": 150, "mythicShards": 0, "orbes": 10, "rareteOrbes": "Legendary"},
+  {"index": 14, "shards": 250, "mythicShards": 0, "orbes": 15, "rareteOrbes": "Legendary"},
+  {"index": 15, "shards": 500, "mythicShards": 0, "orbes": 20, "rareteOrbes": "Legendary"},
+  {"index": 16, "shards": 0, "mythicShards": 20, "orbes": 10, "rareteOrbes": "Mythic"},
+  {"index": 17, "shards": 0, "mythicShards": 30, "orbes": 10, "rareteOrbes": "Mythic"},
+  {"index": 18, "shards": 0, "mythicShards": 50, "orbes": 15, "rareteOrbes": "Mythic"},
+  {"index": 19, "shards": 0, "mythicShards": 100, "orbes": 25, "rareteOrbes": "Mythic"}
+]

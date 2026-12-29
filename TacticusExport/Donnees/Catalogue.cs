@@ -25,6 +25,21 @@ public sealed class FicheCampagne
     public int Combats { get; set; }
 }
 
+/// <summary>Ce qu'il faut dépenser pour atteindre un index de progression.</summary>
+public sealed class CoutPromotion
+{
+    /// <summary>Index à atteindre (et non l'index actuel).</summary>
+    public int Index { get; set; }
+    public int Shards { get; set; }
+
+    /// <summary>Si supérieur à 0, remplace les shards ordinaires.</summary>
+    public int MythicShards { get; set; }
+    public int Orbes { get; set; }
+
+    /// <summary>Rareté telle que nommée par l'API (Uncommon, Rare...), null si aucun orbe.</summary>
+    public string? RareteOrbes { get; set; }
+}
+
 /// <summary>
 /// Ce qui existe dans le jeu. Indispensable car l'API ne renvoie que ce que le joueur possède :
 /// sans cette liste, on ne pourrait pas afficher les personnages non débloqués.
@@ -35,6 +50,7 @@ public sealed class Catalogue
 
     public List<FichePersonnage> Personnages { get; init; } = new();
     public List<FicheCampagne> Campagnes { get; init; } = new();
+    public List<CoutPromotion> CoutsPromotion { get; init; } = new();
 
     public static Catalogue Charger()
     {
@@ -42,7 +58,8 @@ public sealed class Catalogue
         return new Catalogue
         {
             Personnages = Lire<FichePersonnage>(Path.Combine(dossier, "personnages.json")),
-            Campagnes = Lire<FicheCampagne>(Path.Combine(dossier, "campagnes.json"))
+            Campagnes = Lire<FicheCampagne>(Path.Combine(dossier, "campagnes.json")),
+            CoutsPromotion = Lire<CoutPromotion>(Path.Combine(dossier, "couts-promotion.json"))
         };
     }
 

@@ -44,10 +44,45 @@ public sealed class LigneCampagne
     public required string Etat { get; init; }
 }
 
+/// <summary>Une ligne de l'onglet Promotions : une unité qui a assez de shards pour sa prochaine étape.</summary>
+public sealed class LignePromotion
+{
+    public required string Nom { get; init; }
+    public required string Faction { get; init; }
+
+    /// <summary>Valeur brute, sert à trier les colonnes Rareté et Prochaine étape dans le bon ordre.</summary>
+    public int RareteOrdre { get; init; }
+    public required string Rarete { get; init; }
+    public required string ProchaineEtape { get; init; }
+
+    public int ShardsPossedes { get; init; }
+    public int ShardsRequis { get; init; }
+    public bool ShardsMythiques { get; init; }
+    public string Shards => $"{ShardsPossedes}/{ShardsRequis}{(ShardsMythiques ? " (mythiques)" : "")}";
+
+    /// <summary>Alliance dont les orbes sont utilisés.</summary>
+    public required string Alliance { get; init; }
+
+    /// <summary>null si l'étape ne demande aucun orbe.</summary>
+    public string? RareteOrbes { get; init; }
+    public int OrbesPossedes { get; init; }
+    public int OrbesRequis { get; init; }
+    public string Orbes => OrbesRequis == 0 ? "aucun" : $"{OrbesPossedes}/{OrbesRequis} {RareteOrbes} ({Alliance})";
+
+    public int OrbesManquants => OrbesRequis > OrbesPossedes ? OrbesRequis - OrbesPossedes : 0;
+    public bool Pret => OrbesManquants == 0;
+    public string Etat => Pret ? "Prêt" : $"Il manque {OrbesManquants} orbe{(OrbesManquants > 1 ? "s" : "")}";
+}
+
 public sealed class DonneesAffichees
 {
+    public const string NotePromotions =
+        "Les orbes sont partagés entre les personnages d'une même alliance : chaque ligne est calculée seule, " +
+        "promouvoir une unité peut donc priver les autres de leurs orbes.";
+
     public required string Resume { get; init; }
     public required List<LignePersonnage> Personnages { get; init; }
     public required List<LignePersonnage> Machines { get; init; }
+    public required List<LignePromotion> Promotions { get; init; }
     public required List<LigneCampagne> Campagnes { get; init; }
 }

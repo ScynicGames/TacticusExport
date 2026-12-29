@@ -7,7 +7,7 @@ using TacticusExport.Donnees;
 
 namespace TacticusExport.Services;
 
-public enum Onglet { Personnages, Machines, Campagnes }
+public enum Onglet { Personnages, Machines, Promotions, Campagnes }
 
 /// <summary>Écrit un onglet en .txt (tableau aligné) ou en .csv (s'ouvre dans Excel).</summary>
 public static class Exporteur
@@ -29,6 +29,12 @@ public static class Exporteur
         if (onglet == Onglet.Campagnes)
         {
             AjouterTableau(sb, Colonnes(onglet), donnees.Campagnes.Select(Valeurs).ToList());
+            return sb.ToString();
+        }
+        if (onglet == Onglet.Promotions)
+        {
+            AjouterTableau(sb, Colonnes(onglet), donnees.Promotions.Select(Valeurs).ToList());
+            sb.AppendLine().AppendLine(DonneesAffichees.NotePromotions);
             return sb.ToString();
         }
 
@@ -56,13 +62,24 @@ public static class Exporteur
         {
             Onglet.Campagnes => donnees.Campagnes.Select(c =>
                 new[] { c.Nom, c.Type, c.Atteint.ToString(), c.Total?.ToString() ?? "", c.Etat }),
+            Onglet.Promotions => donnees.Promotions.Select(l => new[]
+            {
+                l.Nom, l.Faction, l.Rarete, l.ProchaineEtape, l.ShardsPossedes.ToString(), l.ShardsRequis.ToString(),
+                l.ShardsMythiques ? "Mythiques" : "Ordinaires", l.OrbesRequis == 0 ? "" : l.OrbesPossedes.ToString(),
+                l.OrbesRequis.ToString(), l.RareteOrbes ?? "aucun", l.Alliance, l.Etat
+            }),
             Onglet.Machines => donnees.Machines.Select(l => Valeurs(l, onglet)),
             _ => donnees.Personnages.Select(l => Valeurs(l, onglet))
         };
         // « 12 / 75 » serait lu comme une date par Excel, d'où deux colonnes séparées
-        string[] entetes = onglet == Onglet.Campagnes
-            ? new[] { "Campagne", "Type", "Niveau atteint", "Nombre de combats", "État" }
-            : Colonnes(onglet);
+        string[] entetes = onglet switch
+        {
+            Onglet.Campagnes => new[] { "Campagne", "Type", "Niveau atteint", "Nombre de combats", "État" },
+            Onglet.Promotions => new[] { "Nom", "Faction", "Rareté actuelle", "Prochaine étape", "Shards possédés",
+                                         "Shards requis", "Type de shards", "Orbes possédés", "Orbes requis",
+                                         "Rareté des orbes", "Alliance", "État" },
+            _ => Colonnes(onglet)
+        };
 
         var sb = new StringBuilder();
         foreach (string[] ligne in lignes.Prepend(entetes))
@@ -73,6 +90,7 @@ public static class Exporteur
     public static string Titre(Onglet onglet) => onglet switch
     {
         Onglet.Machines => "Machines de guerre",
+        Onglet.Promotions => "Promotions",
         Onglet.Campagnes => "Campagnes",
         _ => "Personnages"
     };
@@ -80,6 +98,7 @@ public static class Exporteur
     private static string[] Colonnes(Onglet onglet) => onglet switch
     {
         Onglet.Campagnes => new[] { "Campagne", "Type", "Niveau atteint", "État" },
+        Onglet.Promotions => new[] { "Nom", "Faction", "Rareté actuelle", "Prochaine étape", "Shards", "Orbes", "État" },
         Onglet.Machines => new[] { "Nom", "Débloqué", "Faction", "Rareté", "Comp. principale", "Comp. secondaire" },
         _ => new[] { "Nom", "Débloqué", "Faction", "Niveau", "Rareté", "Rang", "Comp. active", "Comp. passive",
                      "Équipement 1", "Équipement 2", "Équipement 3" }
@@ -91,6 +110,9 @@ public static class Exporteur
                   N(l.CompetenceActive), N(l.CompetencePassive), l.Equip1 ?? "-", l.Equip2 ?? "-", l.Equip3 ?? "-" };
 
     private static string[] Valeurs(LigneCampagne c) => new[] { c.Nom, c.Type, c.NiveauAtteint, c.Etat };
+
+    private static string[] Valeurs(LignePromotion l) =>
+        new[] { l.Nom, l.Faction, l.Rarete, l.ProchaineEtape, l.Shards, l.Orbes, l.Etat };
 
     private static string N(int? valeur) => valeur?.ToString() ?? "-";
 

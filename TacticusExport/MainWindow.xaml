@@ -1,6 +1,7 @@
 <Window x:Class="TacticusExport.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:donnees="clr-namespace:TacticusExport.Donnees"
         Title="Tacticus Export" Width="1180" Height="720" MinWidth="760" MinHeight="420"
         WindowStartupLocation="CenterScreen" FontSize="13">
 
@@ -103,6 +104,34 @@
                                                 Binding="{Binding CompetenceActive, TargetNullValue=-}" />
                             <DataGridTextColumn Header="Comp. secondaire"
                                                 Binding="{Binding CompetencePassive, TargetNullValue=-}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem x:Name="OngletPromotions" Header="Promotions">
+                <DockPanel Margin="8">
+                    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <Button x:Name="ExportPromotions" DockPanel.Dock="Right" VerticalAlignment="Top"
+                                Margin="12,0,0,0" Content="Exporter les promotions..." IsEnabled="False"
+                                Click="ExporterPromotions_Click" />
+                        <TextBlock Text="{x:Static donnees:DonneesAffichees.NotePromotions}" TextWrapping="Wrap"
+                                   Foreground="#666666" />
+                    </DockPanel>
+                    <DataGrid x:Name="GrillePromotions" Style="{StaticResource Grille}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="*" MinWidth="110" />
+                            <DataGridTextColumn Header="Faction" Binding="{Binding Faction}" />
+                            <DataGridTextColumn Header="Rareté actuelle" Binding="{Binding Rarete}"
+                                                SortMemberPath="RareteOrdre" />
+                            <DataGridTextColumn Header="Prochaine étape" Binding="{Binding ProchaineEtape}"
+                                                SortMemberPath="RareteOrdre" />
+                            <DataGridTextColumn Header="Shards" Binding="{Binding Shards, Mode=OneWay}"
+                                                SortMemberPath="ShardsPossedes" />
+                            <DataGridTextColumn Header="Orbes" Binding="{Binding Orbes, Mode=OneWay}"
+                                                SortMemberPath="OrbesRequis" />
+                            <DataGridTextColumn Header="État" Binding="{Binding Etat, Mode=OneWay}"
+                                                SortMemberPath="OrbesManquants" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>

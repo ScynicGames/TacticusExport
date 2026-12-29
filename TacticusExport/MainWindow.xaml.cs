@@ -60,10 +60,13 @@ public partial class MainWindow : Window
         _donnees = donnees;
         GrillePersonnages.ItemsSource = donnees.Personnages;
         GrilleMachines.ItemsSource = donnees.Machines;
+        GrillePromotions.ItemsSource = donnees.Promotions;
         GrilleCampagnes.ItemsSource = donnees.Campagnes;
         OngletPersonnages.Header = $"Personnages ({Compter(donnees.Personnages)})";
         OngletMachines.Header = $"Machines de guerre ({Compter(donnees.Machines)})";
-        ExportPersonnages.IsEnabled = ExportMachines.IsEnabled = ExportCampagnes.IsEnabled = true;
+        OngletPromotions.Header = $"Promotions ({donnees.Promotions.Count(l => l.Pret)} / {donnees.Promotions.Count})";
+        ExportPersonnages.IsEnabled = ExportMachines.IsEnabled = true;
+        ExportPromotions.IsEnabled = ExportCampagnes.IsEnabled = true;
         TexteEtat.Text = donnees.Resume;
     }
 
@@ -71,6 +74,7 @@ public partial class MainWindow : Window
 
     private void ExporterPersonnages_Click(object sender, RoutedEventArgs e) => Exporter(Onglet.Personnages);
     private void ExporterMachines_Click(object sender, RoutedEventArgs e) => Exporter(Onglet.Machines);
+    private void ExporterPromotions_Click(object sender, RoutedEventArgs e) => Exporter(Onglet.Promotions);
     private void ExporterCampagnes_Click(object sender, RoutedEventArgs e) => Exporter(Onglet.Campagnes);
 
     private void Exporter(Onglet onglet)
