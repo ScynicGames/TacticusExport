@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -10,6 +12,7 @@ using Microsoft.Win32;
 using TacticusExport.Api;
 using TacticusExport.Donnees;
 using TacticusExport.Services;
+using static TacticusExport.Services.Langue;
 
 namespace TacticusExport;
 
@@ -18,9 +21,20 @@ public partial class MainWindow : Window
     private readonly ClientTacticus _client = new();
     private DonneesAffichees? _donnees;
 
+    // Gardés pour refaire les lignes dans l'autre langue sans rappeler l'API
+    private ReponseJoueur? _reponse;
+    private Catalogue? _catalogue;
+
+    /// <summary>Message du bas de la fenêtre, recalculé quand la langue change.</summary>
+    private Func<string> _etat = () => T("Saisis ta clé API puis clique sur « Récupérer mes données ».",
+        "Enter your API key, then click “Load my data”.");
+
     public MainWindow()
     {
         InitializeComponent();
+        foreach (DataGrid grille in Grilles) grille.Loaded += (_, _) => AjusterColonnes(grille);
+        ChoixLangue.ItemsSource = Langue.Noms;
+        ChoixLangue.SelectedIndex = Actuelle.Anglais ? 1 : 0;
         ChoixStyle.ItemsSource = StyleFenetre.Noms;
         ChoixStyle.SelectedItem = StyleFenetre.Lire();
 
@@ -44,26 +58,70 @@ public partial class MainWindow : Window
         if (IsLoaded) StyleFenetre.Enregistrer(nom); // pas au démarrage : rien n'a changé
     }
 
+    private void ChoixLangue_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        Actuelle.Anglais = ChoixLangue.SelectedIndex == 1; // met à jour les textes du XAML
+        if (IsLoaded) Langue.Enregistrer();
+
+        TexteNote.Text = DonneesAffichees.NotePromotions;
+        if (_reponse is not null && _catalogue is not null) Afficher(Convertisseur.Convertir(_reponse, _catalogue));
+        TexteEtat.Text = _etat();
+        foreach (DataGrid grille in Grilles) AjusterColonnes(grille);
+    }
+
+    private DataGrid[] Grilles => new[] { GrillePersonnages, GrilleMachines, GrillePromotions, GrilleCampagnes };
+
+    private void Etat(Func<string> message)
+    {
+        _etat = message;
+        TexteEtat.Text = message();
+    }
+
+    /// <summary>
+    /// Une colonne automatique s'élargit toute seule mais ne rétrécit pas quand les textes raccourcissent.
+    /// Les colonnes « * » passent en dernier, pour occuper seulement la place qui reste.
+    /// </summary>
+    private static void AjusterColonnes(DataGrid grille)
+    {
+        // Dans un onglet masqué, rien n'est mesurable : l'événement Loaded s'en charge à son ouverture
+        if (!grille.IsLoaded) return;
+
+        Remesurer(grille.Columns.Where(c => c.Width.IsAuto), DataGridLength.Auto);
+        grille.UpdateLayout();
+        Remesurer(grille.Columns.Where(c => c.Width.IsStar), new DataGridLength(1, DataGridLengthUnitType.Star));
+    }
+
+    private static void Remesurer(IEnumerable<DataGridColumn> colonnes, DataGridLength largeur)
+    {
+        // Toutes à zéro d'abord : deux colonnes « * » doivent se partager la place en même temps
+        List<DataGridColumn> liste = colonnes.ToList();
+        foreach (DataGridColumn colonne in liste) colonne.Width = 0;
+        foreach (DataGridColumn colonne in liste) colonne.Width = largeur;
+    }
+
     private async void Charger_Click(object sender, RoutedEventArgs e)
     {
         BoutonCharger.IsEnabled = false;
-        TexteEtat.Text = "Récupération en cours...";
+        Etat(() => T("Récupération en cours...", "Loading..."));
         try
         {
             string cle = ChampCle.Password.Trim();
             ReponseJoueur reponse = await _client.LireJoueurAsync(cle);
-            Afficher(Convertisseur.Convertir(reponse, Catalogue.Charger()));
+            Catalogue catalogue = Catalogue.Charger();
+            Afficher(Convertisseur.Convertir(reponse, catalogue));
+            (_reponse, _catalogue) = (reponse, catalogue);
+            Etat(() => _donnees?.Resume ?? "");
 
             if (CaseMemoriser.IsChecked == true) CoffreCle.Enregistrer(cle);
             else CoffreCle.Effacer();
         }
         catch (ErreurTacticus ex)
         {
-            TexteEtat.Text = ex.Message;
+            Etat(() => ex.Message);
         }
         catch (Exception ex)
         {
-            TexteEtat.Text = "Erreur inattendue : " + ex.Message;
+            Etat(() => T("Erreur inattendue : ", "Unexpected error: ") + ex.Message);
         }
         finally
         {
@@ -74,17 +132,30 @@ public partial class MainWindow : Window
     private void Afficher(DonneesAffichees donnees)
     {
         _donnees = donnees;
-        GrillePersonnages.ItemsSource = donnees.Personnages;
-        GrilleMachines.ItemsSource = donnees.Machines;
-        GrillePromotions.ItemsSource = donnees.Promotions;
-        GrilleCampagnes.ItemsSource = donnees.Campagnes;
+        Remplir(GrillePersonnages, donnees.Personnages);
+        Remplir(GrilleMachines, donnees.Machines);
+        Remplir(GrillePromotions, donnees.Promotions);
+        Remplir(GrilleCampagnes, donnees.Campagnes);
         Filtrer();
-        OngletPersonnages.Header = $"Personnages ({Compter(donnees.Personnages)})";
-        OngletMachines.Header = $"Machines de guerre ({Compter(donnees.Machines)})";
+        OngletPersonnages.Header = T("Personnages", "Characters") + $" ({Compter(donnees.Personnages)})";
+        OngletMachines.Header = T("Machines de guerre", "Machines of War") + $" ({Compter(donnees.Machines)})";
         OngletPromotions.Header = $"Promotions ({donnees.Promotions.Count(l => l.Pret)} / {donnees.Promotions.Count})";
         ExportPersonnages.IsEnabled = ExportMachines.IsEnabled = true;
         ExportPromotions.IsEnabled = ExportCampagnes.IsEnabled = true;
-        TexteEtat.Text = donnees.Resume;
+    }
+
+    /// <summary>Remplace les lignes en gardant le tri choisi, que WPF oublierait.</summary>
+    private static void Remplir(DataGrid grille, IEnumerable lignes)
+    {
+        SortDescription[] tris = grille.Items.SortDescriptions.ToArray();
+        ListSortDirection?[] sens = grille.Columns.Select(c => c.SortDirection).ToArray();
+
+        grille.ItemsSource = lignes;
+
+        grille.Items.SortDescriptions.Clear();
+        foreach (SortDescription tri in tris) grille.Items.SortDescriptions.Add(tri);
+        for (int i = 0; i < sens.Length; i++) grille.Columns[i].SortDirection = sens[i];
+        AjusterColonnes(grille);
     }
 
     private void Filtre_Change(object sender, RoutedEventArgs e)
@@ -116,7 +187,8 @@ public partial class MainWindow : Window
         var dialogue = new SaveFileDialog
         {
             FileName = $"Tacticus - {Exporteur.Titre(onglet)} - {DateTime.Now:yyyy-MM-dd}",
-            Filter = "Fichier texte (*.txt)|*.txt|Tableau pour Excel (*.csv)|*.csv",
+            Filter = T("Fichier texte (*.txt)|*.txt|Tableau pour Excel (*.csv)|*.csv",
+                "Text file (*.txt)|*.txt|Excel table (*.csv)|*.csv"),
             DefaultExt = ".txt",
             AddExtension = true
         };
@@ -126,11 +198,12 @@ public partial class MainWindow : Window
         {
             bool filtrer = (onglet == Onglet.Campagnes ? CaseEntamees : CaseObtenus).IsChecked == true;
             Exporteur.Ecrire(dialogue.FileName, onglet, _donnees, filtrer);
-            TexteEtat.Text = $"Export enregistré : {dialogue.FileName}";
+            Etat(() => T("Export enregistré :", "Export saved:") + $" {dialogue.FileName}");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(this, "Impossible d'écrire le fichier (est-il ouvert dans Excel ?)\n\n" + ex.Message,
+            MessageBox.Show(this, T("Impossible d'écrire le fichier (est-il ouvert dans Excel ?)",
+                    "Cannot write the file (is it open in Excel?)") + "\n\n" + ex.Message,
                 "Export", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }

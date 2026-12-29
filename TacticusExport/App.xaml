@@ -8,6 +8,7 @@
                 <!-- Les couleurs restent en premier : StyleFenetre remplace ce dictionnaire -->
                 <ResourceDictionary Source="/TacticusExport;component/Styles/Imperium.xaml" />
                 <ResourceDictionary Source="/TacticusExport;component/Styles/Controles.xaml" />
+                <ResourceDictionary Source="/TacticusExport;component/Styles/Drapeaux.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

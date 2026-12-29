@@ -1,7 +1,7 @@
 <Window x:Class="TacticusExport.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:donnees="clr-namespace:TacticusExport.Donnees"
+        xmlns:s="clr-namespace:TacticusExport.Services"
         Title="Tacticus Export" Width="1180" Height="720" MinWidth="760" MinHeight="420"
         WindowStartupLocation="CenterScreen" FontSize="13" Style="{StaticResource Fenetre}">
 
@@ -9,82 +9,89 @@
 
         <!-- Clé API -->
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-            <Button x:Name="BoutonCharger" DockPanel.Dock="Right" Content="Récupérer mes données"
+            <Button x:Name="BoutonCharger" DockPanel.Dock="Right" Content="{s:Texte 'Récupérer mes données', 'Load my data'}"
                     IsDefault="True" Click="Charger_Click" />
-            <CheckBox x:Name="CaseMemoriser" DockPanel.Dock="Right" Content="Mémoriser la clé"
+            <CheckBox x:Name="CaseMemoriser" DockPanel.Dock="Right" Content="{s:Texte 'Mémoriser la clé', 'Remember key'}"
                       VerticalAlignment="Center" Margin="12,0" />
-            <TextBlock DockPanel.Dock="Left" Text="Clé API :" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBlock DockPanel.Dock="Left" Text="{s:Texte 'Clé API :', 'API key:'}" VerticalAlignment="Center" Margin="0,0,8,0" />
             <PasswordBox x:Name="ChampCle" Padding="4" VerticalContentAlignment="Center" />
         </DockPanel>
 
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
             <ComboBox x:Name="ChoixStyle" DockPanel.Dock="Right" Width="130"
-                      AutomationProperties.Name="Style de la fenêtre" SelectionChanged="ChoixStyle_SelectionChanged" />
-            <TextBlock DockPanel.Dock="Right" Text="Style :" VerticalAlignment="Center" Margin="12,0,8,0" />
+                      AutomationProperties.Name="{s:Texte 'Style de la fenêtre', 'Window style'}" SelectionChanged="ChoixStyle_SelectionChanged" />
+            <TextBlock DockPanel.Dock="Right" Text="{s:Texte 'Style :', 'Style:'}" VerticalAlignment="Center"
+                       Margin="12,0,8,0" />
+            <ComboBox x:Name="ChoixLangue" DockPanel.Dock="Right" Width="130"
+                      ItemTemplate="{StaticResource ChoixAvecDrapeau}"
+                      AutomationProperties.Name="{s:Texte 'Langue', 'Language'}"
+                      SelectionChanged="ChoixLangue_SelectionChanged" />
+            <TextBlock DockPanel.Dock="Right" Text="{s:Texte 'Langue :', 'Language:'}" VerticalAlignment="Center"
+                       Margin="12,0,8,0" />
             <TextBlock VerticalAlignment="Center">
                 <Hyperlink NavigateUri="https://api.tacticusgame.com/settings"
-                           RequestNavigate="Lien_RequestNavigate">Créer ma clé sur le site de Tacticus</Hyperlink>
-                <Run Text=" (droit « Player »)" Foreground="{DynamicResource TexteDiscret}" />
+                           RequestNavigate="Lien_RequestNavigate"><Run
+                    Text="{s:Texte 'Créer ma clé sur le site de Tacticus', 'Create my key on the Tacticus website'}" /></Hyperlink>
+                <Run Text="{s:Texte ' (droit « Player »)', ' (“Player” permission)'}" Foreground="{DynamicResource TexteDiscret}" />
             </TextBlock>
         </DockPanel>
 
-        <TextBlock x:Name="TexteEtat" DockPanel.Dock="Bottom" Margin="0,10,0,0" TextWrapping="Wrap"
-                   Text="Saisis ta clé API puis clique sur « Récupérer mes données »." />
+        <TextBlock x:Name="TexteEtat" DockPanel.Dock="Bottom" Margin="0,10,0,0" TextWrapping="Wrap" />
 
         <TabControl x:Name="Onglets">
 
-            <TabItem x:Name="OngletPersonnages" Header="Personnages">
+            <TabItem x:Name="OngletPersonnages" Header="{s:Texte 'Personnages', 'Characters'}">
                 <DockPanel Margin="8">
                     <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                         <Button x:Name="ExportPersonnages" DockPanel.Dock="Right"
-                                Content="Exporter les personnages..." IsEnabled="False"
+                                Content="{s:Texte 'Exporter les personnages...', 'Export characters...'}" IsEnabled="False"
                                 Click="ExporterPersonnages_Click" />
-                        <CheckBox x:Name="CaseObtenus" Content="N'afficher que les personnages obtenus"
+                        <CheckBox x:Name="CaseObtenus" Content="{s:Texte 'N\'afficher que les personnages obtenus', 'Show owned characters only'}"
                                   IsChecked="True" HorizontalAlignment="Left" VerticalAlignment="Center"
                                   Checked="Filtre_Change" Unchecked="Filtre_Change" />
                     </DockPanel>
                     <DataGrid x:Name="GrillePersonnages" Style="{StaticResource Grille}"
                               RowStyle="{StaticResource LignePersonnage}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="*" MinWidth="110" />
-                            <DataGridTextColumn Header="Débloqué" Binding="{Binding DebloqueTexte}" />
+                            <DataGridTextColumn Header="{s:Texte 'Nom', 'Name'}" Binding="{Binding Nom}" Width="*" MinWidth="110" />
+                            <DataGridTextColumn Header="{s:Texte 'Débloqué', 'Unlocked'}" Binding="{Binding DebloqueTexte}" />
                             <DataGridTextColumn Header="Faction" Binding="{Binding Faction}" />
-                            <DataGridTextColumn Header="Niveau" Binding="{Binding Niveau, TargetNullValue=-}" />
-                            <DataGridTextColumn Header="Rareté" Binding="{Binding Rarete, TargetNullValue=-}"
+                            <DataGridTextColumn Header="{s:Texte 'Niveau', 'Level'}" Binding="{Binding Niveau, TargetNullValue=-}" />
+                            <DataGridTextColumn Header="{s:Texte 'Rareté', 'Rarity'}" Binding="{Binding Rarete, TargetNullValue=-}"
                                                 SortMemberPath="RareteOrdre" />
-                            <DataGridTextColumn Header="Rang" Binding="{Binding Rang, TargetNullValue=-}"
+                            <DataGridTextColumn Header="{s:Texte 'Rang', 'Rank'}" Binding="{Binding Rang, TargetNullValue=-}"
                                                 SortMemberPath="RangOrdre" />
-                            <DataGridTextColumn Header="Comp. active"
+                            <DataGridTextColumn Header="{s:Texte 'Comp. active', 'Active ab.'}"
                                                 Binding="{Binding CompetenceActive, TargetNullValue=-}" />
-                            <DataGridTextColumn Header="Comp. passive"
+                            <DataGridTextColumn Header="{s:Texte 'Comp. passive', 'Passive ab.'}"
                                                 Binding="{Binding CompetencePassive, TargetNullValue=-}" />
-                            <DataGridTextColumn Header="Équipement 1" Binding="{Binding Equip1, TargetNullValue=-}"
+                            <DataGridTextColumn Header="{s:Texte 'Équipement 1', 'Equipment 1'}" Binding="{Binding Equip1, TargetNullValue=-}"
                                                 SortMemberPath="Equip1Niveau" />
-                            <DataGridTextColumn Header="Équipement 2" Binding="{Binding Equip2, TargetNullValue=-}"
+                            <DataGridTextColumn Header="{s:Texte 'Équipement 2', 'Equipment 2'}" Binding="{Binding Equip2, TargetNullValue=-}"
                                                 SortMemberPath="Equip2Niveau" />
-                            <DataGridTextColumn Header="Équipement 3" Binding="{Binding Equip3, TargetNullValue=-}"
+                            <DataGridTextColumn Header="{s:Texte 'Équipement 3', 'Equipment 3'}" Binding="{Binding Equip3, TargetNullValue=-}"
                                                 SortMemberPath="Equip3Niveau" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
             </TabItem>
 
-            <TabItem x:Name="OngletMachines" Header="Machines de guerre">
+            <TabItem x:Name="OngletMachines" Header="{s:Texte 'Machines de guerre', 'Machines of War'}">
                 <DockPanel Margin="8">
                     <Button x:Name="ExportMachines" DockPanel.Dock="Bottom" HorizontalAlignment="Right"
-                            Margin="0,8,0,0" Content="Exporter les machines de guerre..." IsEnabled="False"
+                            Margin="0,8,0,0" Content="{s:Texte 'Exporter les machines de guerre...', 'Export machines of war...'}" IsEnabled="False"
                             Click="ExporterMachines_Click" />
                     <DataGrid x:Name="GrilleMachines" Style="{StaticResource Grille}"
                               RowStyle="{StaticResource LignePersonnage}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="*" MinWidth="110" />
-                            <DataGridTextColumn Header="Débloqué" Binding="{Binding DebloqueTexte}" />
+                            <DataGridTextColumn Header="{s:Texte 'Nom', 'Name'}" Binding="{Binding Nom}" Width="*" MinWidth="110" />
+                            <DataGridTextColumn Header="{s:Texte 'Débloqué', 'Unlocked'}" Binding="{Binding DebloqueTexte}" />
                             <DataGridTextColumn Header="Faction" Binding="{Binding Faction}" />
-                            <DataGridTextColumn Header="Rareté" Binding="{Binding Rarete, TargetNullValue=-}"
+                            <DataGridTextColumn Header="{s:Texte 'Rareté', 'Rarity'}" Binding="{Binding Rarete, TargetNullValue=-}"
                                                 SortMemberPath="RareteOrdre" />
-                            <DataGridTextColumn Header="Comp. principale"
+                            <DataGridTextColumn Header="{s:Texte 'Comp. principale', 'Primary ability'}"
                                                 Binding="{Binding CompetenceActive, TargetNullValue=-}" />
-                            <DataGridTextColumn Header="Comp. secondaire"
+                            <DataGridTextColumn Header="{s:Texte 'Comp. secondaire', 'Secondary ability'}"
                                                 Binding="{Binding CompetencePassive, TargetNullValue=-}" />
                         </DataGrid.Columns>
                     </DataGrid>
@@ -95,47 +102,47 @@
                 <DockPanel Margin="8">
                     <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                         <Button x:Name="ExportPromotions" DockPanel.Dock="Right" VerticalAlignment="Top"
-                                Margin="12,0,0,0" Content="Exporter les promotions..." IsEnabled="False"
+                                Margin="12,0,0,0" Content="{s:Texte 'Exporter les promotions...', 'Export promotions...'}" IsEnabled="False"
                                 Click="ExporterPromotions_Click" />
-                        <TextBlock Text="{x:Static donnees:DonneesAffichees.NotePromotions}" TextWrapping="Wrap"
+                        <TextBlock x:Name="TexteNote" TextWrapping="Wrap"
                                    Foreground="{DynamicResource TexteDiscret}" />
                     </DockPanel>
                     <DataGrid x:Name="GrillePromotions" Style="{StaticResource Grille}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="*" MinWidth="110" />
+                            <DataGridTextColumn Header="{s:Texte 'Nom', 'Name'}" Binding="{Binding Nom}" Width="*" MinWidth="110" />
                             <DataGridTextColumn Header="Faction" Binding="{Binding Faction}" />
-                            <DataGridTextColumn Header="Rareté actuelle" Binding="{Binding Rarete}"
+                            <DataGridTextColumn Header="{s:Texte 'Rareté actuelle', 'Current rarity'}" Binding="{Binding Rarete}"
                                                 SortMemberPath="RareteOrdre" />
-                            <DataGridTextColumn Header="Prochaine étape" Binding="{Binding ProchaineEtape}"
+                            <DataGridTextColumn Header="{s:Texte 'Prochaine étape', 'Next step'}" Binding="{Binding ProchaineEtape}"
                                                 SortMemberPath="RareteOrdre" />
                             <DataGridTextColumn Header="Shards" Binding="{Binding Shards, Mode=OneWay}"
                                                 SortMemberPath="ShardsPossedes" />
-                            <DataGridTextColumn Header="Orbes" Binding="{Binding Orbes, Mode=OneWay}"
+                            <DataGridTextColumn Header="{s:Texte 'Orbes', 'Orbs'}" Binding="{Binding Orbes, Mode=OneWay}"
                                                 SortMemberPath="OrbesRequis" />
-                            <DataGridTextColumn Header="État" Binding="{Binding Etat, Mode=OneWay}"
+                            <DataGridTextColumn Header="{s:Texte 'État', 'Status'}" Binding="{Binding Etat, Mode=OneWay}"
                                                 SortMemberPath="OrbesManquants" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
             </TabItem>
 
-            <TabItem Header="Campagnes">
+            <TabItem Header="{s:Texte 'Campagnes', 'Campaigns'}">
                 <DockPanel Margin="8">
                     <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                         <Button x:Name="ExportCampagnes" DockPanel.Dock="Right"
-                                Content="Exporter les campagnes..." IsEnabled="False"
+                                Content="{s:Texte 'Exporter les campagnes...', 'Export campaigns...'}" IsEnabled="False"
                                 Click="ExporterCampagnes_Click" />
-                        <CheckBox x:Name="CaseEntamees" Content="N'afficher que les campagnes entamées"
+                        <CheckBox x:Name="CaseEntamees" Content="{s:Texte 'N\'afficher que les campagnes entamées', 'Show started campaigns only'}"
                                   IsChecked="True" HorizontalAlignment="Left" VerticalAlignment="Center"
                                   Checked="Filtre_Change" Unchecked="Filtre_Change" />
                     </DockPanel>
                     <DataGrid x:Name="GrilleCampagnes" Style="{StaticResource Grille}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Campagne" Binding="{Binding Nom}" Width="*" MinWidth="160" />
+                            <DataGridTextColumn Header="{s:Texte 'Campagne', 'Campaign'}" Binding="{Binding Nom}" Width="*" MinWidth="160" />
                             <DataGridTextColumn Header="Type" Binding="{Binding Type}" />
-                            <DataGridTextColumn Header="Niveau atteint" Binding="{Binding NiveauAtteint}"
+                            <DataGridTextColumn Header="{s:Texte 'Niveau atteint', 'Level reached'}" Binding="{Binding NiveauAtteint}"
                                                 SortMemberPath="Atteint" />
-                            <DataGridTextColumn Header="État" Binding="{Binding Etat}" Width="*" />
+                            <DataGridTextColumn Header="{s:Texte 'État', 'Status'}" Binding="{Binding Etat}" Width="*" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using TacticusExport.Donnees;
+using static TacticusExport.Services.Langue;
 
 namespace TacticusExport.Services;
 
@@ -44,18 +45,19 @@ public static class Exporteur
         List<LignePersonnage> debloques = lignes.Where(l => l.Debloque).ToList();
         List<LignePersonnage> manquants = lignes.Where(l => !l.Debloque).ToList();
 
-        sb.AppendLine($"DÉBLOQUÉS : {debloques.Count} sur {lignes.Count}").AppendLine();
+        sb.AppendLine(T("DÉBLOQUÉS :", "UNLOCKED:") + $" {debloques.Count} " + T("sur", "of") + $" {lignes.Count}").AppendLine();
         // La colonne « Débloqué » est inutile ici : les deux groupes sont séparés
-        AjouterTableau(sb, Colonnes(onglet).Where(c => c != "Débloqué").ToArray(),
+        AjouterTableau(sb, Colonnes(onglet).Where((_, i) => i != 1).ToArray(),
             debloques.Select(l => Valeurs(l, onglet).Where((_, i) => i != 1).ToArray()).ToList());
-        sb.AppendLine().AppendLine("Une compétence au niveau 0 n'est pas encore débloquée.");
+        sb.AppendLine().AppendLine(T("Une compétence au niveau 0 n'est pas encore débloquée.",
+            "An ability at level 0 is not unlocked yet."));
         if (onglet == Onglet.Personnages)
-            sb.AppendLine("Équipement : niveau de l'objet, puis sa rareté.");
+            sb.AppendLine(T("Équipement : niveau de l'objet, puis sa rareté.", "Equipment: item level, then its rarity."));
         if (onglet == Onglet.Personnages && filtrer) return sb.ToString();
 
-        sb.AppendLine().AppendLine($"NON DÉBLOQUÉS : {manquants.Count}").AppendLine();
+        sb.AppendLine().AppendLine(T("NON DÉBLOQUÉS :", "LOCKED:") + $" {manquants.Count}").AppendLine();
         foreach (IGrouping<string, LignePersonnage> groupe in manquants.GroupBy(l => l.Faction))
-            sb.AppendLine($"{groupe.Key} : {string.Join(", ", groupe.Select(l => l.Nom))}");
+            sb.AppendLine($"{groupe.Key}{T(" :", ":")} {string.Join(", ", groupe.Select(l => l.Nom))}");
         return sb.ToString();
     }
 
@@ -68,8 +70,8 @@ public static class Exporteur
             Onglet.Promotions => donnees.Promotions.Select(l => new[]
             {
                 l.Nom, l.Faction, l.Rarete, l.ProchaineEtape, l.ShardsPossedes.ToString(), l.ShardsRequis.ToString(),
-                l.ShardsMythiques ? "Mythiques" : "Ordinaires", l.OrbesRequis == 0 ? "" : l.OrbesPossedes.ToString(),
-                l.OrbesRequis.ToString(), l.RareteOrbes ?? "aucun", l.Alliance, l.Etat
+                l.ShardsMythiques ? T("Mythiques", "Mythic") : T("Ordinaires", "Regular"), l.OrbesRequis == 0 ? "" : l.OrbesPossedes.ToString(),
+                l.OrbesRequis.ToString(), l.RareteOrbes ?? T("aucun", "none"), l.Alliance, l.Etat
             }),
             Onglet.Machines => donnees.Machines.Select(l => Valeurs(l, onglet)),
             _ => donnees.Personnages.Where(l => l.Debloque || !filtrer).Select(l => Valeurs(l, onglet))
@@ -77,10 +79,16 @@ public static class Exporteur
         // « 12 / 75 » serait lu comme une date par Excel, d'où deux colonnes séparées
         string[] entetes = onglet switch
         {
-            Onglet.Campagnes => new[] { "Campagne", "Type", "Niveau atteint", "Nombre de combats", "État" },
-            Onglet.Promotions => new[] { "Nom", "Faction", "Rareté actuelle", "Prochaine étape", "Shards possédés",
-                                         "Shards requis", "Type de shards", "Orbes possédés", "Orbes requis",
-                                         "Rareté des orbes", "Alliance", "État" },
+            Onglet.Campagnes => Actuelle.Anglais
+                ? new[] { "Campaign", "Type", "Level reached", "Number of battles", "Status" }
+                : new[] { "Campagne", "Type", "Niveau atteint", "Nombre de combats", "État" },
+            Onglet.Promotions => Actuelle.Anglais
+                ? new[] { "Name", "Faction", "Current rarity", "Next step", "Shards owned",
+                          "Shards required", "Shard type", "Orbs owned", "Orbs required",
+                          "Orb rarity", "Alliance", "Status" }
+                : new[] { "Nom", "Faction", "Rareté actuelle", "Prochaine étape", "Shards possédés",
+                          "Shards requis", "Type de shards", "Orbes possédés", "Orbes requis",
+                          "Rareté des orbes", "Alliance", "État" },
             _ => Colonnes(onglet)
         };
 
@@ -92,22 +100,31 @@ public static class Exporteur
 
     public static string Titre(Onglet onglet) => onglet switch
     {
-        Onglet.Machines => "Machines de guerre",
+        Onglet.Machines => T("Machines de guerre", "Machines of War"),
         Onglet.Promotions => "Promotions",
-        Onglet.Campagnes => "Campagnes",
-        _ => "Personnages"
+        Onglet.Campagnes => T("Campagnes", "Campaigns"),
+        _ => T("Personnages", "Characters")
     };
 
     private static IEnumerable<LigneCampagne> Campagnes(DonneesAffichees donnees, bool filtrer) =>
         donnees.Campagnes.Where(c => c.Entamee || !filtrer);
 
-    private static string[] Colonnes(Onglet onglet) => onglet switch
+    private static string[] Colonnes(Onglet onglet) => Actuelle.Anglais ? ColonnesAnglaises(onglet) : onglet switch
     {
         Onglet.Campagnes => new[] { "Campagne", "Type", "Niveau atteint", "État" },
         Onglet.Promotions => new[] { "Nom", "Faction", "Rareté actuelle", "Prochaine étape", "Shards", "Orbes", "État" },
         Onglet.Machines => new[] { "Nom", "Débloqué", "Faction", "Rareté", "Comp. principale", "Comp. secondaire" },
         _ => new[] { "Nom", "Débloqué", "Faction", "Niveau", "Rareté", "Rang", "Comp. active", "Comp. passive",
                      "Équipement 1", "Équipement 2", "Équipement 3" }
+    };
+
+    private static string[] ColonnesAnglaises(Onglet onglet) => onglet switch
+    {
+        Onglet.Campagnes => new[] { "Campaign", "Type", "Level reached", "Status" },
+        Onglet.Promotions => new[] { "Name", "Faction", "Current rarity", "Next step", "Shards", "Orbs", "Status" },
+        Onglet.Machines => new[] { "Name", "Unlocked", "Faction", "Rarity", "Primary ability", "Secondary ability" },
+        _ => new[] { "Name", "Unlocked", "Faction", "Level", "Rarity", "Rank", "Active ability", "Passive ability",
+                     "Equipment 1", "Equipment 2", "Equipment 3" }
     };
 
     private static string[] Valeurs(LignePersonnage l, Onglet onglet) => onglet == Onglet.Machines

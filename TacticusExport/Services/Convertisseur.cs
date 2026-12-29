@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using TacticusExport.Api;
 using TacticusExport.Donnees;
+using static TacticusExport.Services.Langue;
 
 namespace TacticusExport.Services;
 
@@ -10,6 +12,7 @@ namespace TacticusExport.Services;
 public static class Convertisseur
 {
     private static readonly string[] Paliers = { "Pierre", "Fer", "Bronze", "Argent", "Or", "Diamant", "Adamantine" };
+    private static readonly string[] PaliersAnglais = { "Stone", "Iron", "Bronze", "Silver", "Gold", "Diamond", "Adamantine" };
     private static readonly string[] Chiffres = { "I", "II", "III" };
 
     public static DonneesAffichees Convertir(ReponseJoueur reponse, Catalogue catalogue)
@@ -34,7 +37,7 @@ public static class Convertisseur
         foreach (FichePersonnage fiche in catalogue.Personnages.Where(f => !possedes.Contains(f.Id)))
         {
             (fiche.MachineDeGuerre ? machines : personnages)
-                .Add(new LignePersonnage { Nom = fiche.Nom, Faction = fiche.Faction });
+                .Add(new LignePersonnage { Nom = fiche.Nom, Faction = Faction(fiche.Faction)! });
         }
 
         // 3. Personnages sortis après la création du catalogue : visibles si le joueur en a des fragments
@@ -43,7 +46,7 @@ public static class Convertisseur
             if (possedes.Contains(fragment.Id) || fiches.ContainsKey(fragment.Id)) continue;
             string nom = string.IsNullOrWhiteSpace(fragment.Name) ? fragment.Id : fragment.Name;
             if (nom.EndsWith(" Shards", StringComparison.OrdinalIgnoreCase)) nom = nom[..^" Shards".Length];
-            personnages.Add(new LignePersonnage { Nom = nom, Faction = "(inconnue)" });
+            personnages.Add(new LignePersonnage { Nom = nom, Faction = T("(inconnue)", "(unknown)") });
         }
 
         return new DonneesAffichees
@@ -58,19 +61,29 @@ public static class Convertisseur
 
     public static string Rarete(int progression) => progression switch
     {
-        < 3 => "Commun",
-        < 6 => "Peu commun",
-        < 9 => "Rare",
-        < 12 => "Épique",
-        < 16 => "Légendaire",
-        _ => "Mythique"
+        < 3 => RareteApi("Common"),
+        < 6 => RareteApi("Uncommon"),
+        < 9 => RareteApi("Rare"),
+        < 12 => RareteApi("Epic"),
+        < 16 => RareteApi("Legendary"),
+        _ => RareteApi("Mythic")
     };
 
     public static string Rang(int rang)
     {
         int palier = rang / 3;
-        return rang >= 0 && palier < Paliers.Length ? $"{Paliers[palier]} {Chiffres[rang % 3]}" : $"Rang {rang}";
+        return rang >= 0 && palier < Paliers.Length
+            ? $"{T(Paliers[palier], PaliersAnglais[palier])} {Chiffres[rang % 3]}"
+            : T("Rang", "Rank") + $" {rang}";
     }
+
+    /// <summary>Les autres factions ont le même nom dans les deux langues.</summary>
+    private static string? Faction(string? faction) => faction switch
+    {
+        "Nécrons" => T("Nécrons", "Necrons"),
+        "Tyranides" => T("Tyranides", "Tyranids"),
+        _ => faction
+    };
 
     private static List<LignePersonnage> Trier(IEnumerable<LignePersonnage> lignes) => lignes
         .OrderByDescending(l => l.Debloque)
@@ -81,12 +94,12 @@ public static class Convertisseur
     private static LignePersonnage LigneDebloquee(Unite unite, FichePersonnage? fiche)
     {
         Equipement?[] slots = { Slot(unite, "Slot1"), Slot(unite, "Slot2"), Slot(unite, "Slot3") };
-        var noms = slots.Where(e => e is not null).Select(e => $"{e!.Name ?? "?"} : {TexteEquipement(e)}").ToList();
+        var noms = slots.Where(e => e is not null).Select(e => $"{e!.Name ?? "?"}{T(" :", ":")} {TexteEquipement(e)}").ToList();
 
         return new LignePersonnage
         {
             Nom = fiche?.Nom ?? unite.Name ?? unite.Id,
-            Faction = fiche?.Faction ?? unite.Faction ?? "(inconnue)",
+            Faction = Faction(fiche?.Faction) ?? unite.Faction ?? T("(inconnue)", "(unknown)"),
             Debloque = true,
             Niveau = unite.XpLevel,
             RareteOrdre = unite.ProgressionIndex,
@@ -115,16 +128,15 @@ public static class Convertisseur
 
     private static Equipement? Slot(Unite unite, string slot) => unite.Items?.FirstOrDefault(e => e.SlotId == slot);
 
-    private static string TexteEquipement(Equipement? e) => e is null ? "vide" : $"{e.Level} ({RareteApi(e.Rarity)})";
+    private static string TexteEquipement(Equipement? e) => e is null ? T("vide", "empty") : $"{e.Level} ({RareteApi(e.Rarity)})";
 
     private static string RareteApi(string? rarete) => rarete switch
     {
-        "Common" => "Commun",
-        "Uncommon" => "Peu commun",
-        "Rare" => "Rare",
-        "Epic" => "Épique",
-        "Legendary" => "Légendaire",
-        "Mythic" => "Mythique",
+        "Common" => T("Commun", "Common"),
+        "Uncommon" => T("Peu commun", "Uncommon"),
+        "Epic" => T("Épique", "Epic"),
+        "Legendary" => T("Légendaire", "Legendary"),
+        "Mythic" => T("Mythique", "Mythic"),
         null => "?",
         _ => rarete
     };
@@ -148,7 +160,7 @@ public static class Convertisseur
             lignes.Add(new LignePromotion
             {
                 Nom = fiche?.Nom ?? unite.Name ?? unite.Id,
-                Faction = fiche?.Faction ?? unite.Faction ?? "(inconnue)",
+                Faction = Faction(fiche?.Faction) ?? unite.Faction ?? T("(inconnue)", "(unknown)"),
                 RareteOrdre = unite.ProgressionIndex,
                 Rarete = Rarete(unite.ProgressionIndex),
                 ProchaineEtape = ProchaineEtape(unite.ProgressionIndex),
@@ -173,7 +185,9 @@ public static class Convertisseur
     private static string ProchaineEtape(int progression)
     {
         string suivante = Rarete(progression + 1);
-        return suivante == Rarete(progression) ? "Promotion : +1 étoile" : $"Transcendance : {suivante}";
+        return suivante == Rarete(progression)
+            ? T("Promotion : +1 étoile", "Promotion: +1 star")
+            : T("Transcendance :", "Ascension:") + $" {suivante}";
     }
 
     /// <summary>Alliance ou rareté absente de la réponse = 0 orbe.</summary>
@@ -185,8 +199,8 @@ public static class Convertisseur
 
     private static string Alliance(string? alliance) => alliance switch
     {
-        "Imperial" => "Impérial",
-        null => "alliance inconnue",
+        "Imperial" => T("Impérial", "Imperial"),
+        null => T("alliance inconnue", "unknown alliance"),
         _ => alliance
     };
 
@@ -198,7 +212,7 @@ public static class Convertisseur
         foreach (FicheCampagne fiche in fiches)
         {
             Campagne? recue = recues.FirstOrDefault(c => c.Id == fiche.Id && c.Type == fiche.Type);
-            lignes.Add(LigneCampagne(recue, fiche.Id, fiche.Nom, fiche.Type, fiche.Combats));
+            lignes.Add(LigneCampagne(recue, fiche.Id, NomCampagne(fiche.Nom), fiche.Type, fiche.Combats));
         }
 
         // Puis les campagnes ajoutées au jeu depuis la création du catalogue
@@ -206,6 +220,15 @@ public static class Convertisseur
             lignes.Add(LigneCampagne(c, c.Id, string.IsNullOrWhiteSpace(c.Name) ? c.Id : c.Name, c.Type, null));
 
         return lignes;
+    }
+
+    /// <summary>« Événement T'au » devient « T'au Event ». Les autres noms du catalogue sont déjà en anglais.</summary>
+    private static string NomCampagne(string nom)
+    {
+        const string prefixe = "Événement ";
+        return Actuelle.Anglais && nom.StartsWith(prefixe, StringComparison.Ordinal)
+            ? $"{Faction(nom[prefixe.Length..])} Event"
+            : nom;
     }
 
     private static LigneCampagne LigneCampagne(Campagne? recue, string id, string nom, string type, int? total)
@@ -219,13 +242,13 @@ public static class Convertisseur
         {
             atteint = 0;
             // Un événement absent de la réponse n'est pas forcément « pas commencé »
-            etat = evenement ? "Aucune donnée reçue" : "Pas commencée";
+            etat = evenement ? T("Aucune donnée reçue", "No data received") : T("Pas commencée", "Not started");
         }
         else if (evenement)
         {
             // Les combats « défi » s'intercalent dans les événements : on compte les combats accessibles.
             atteint = combats.Count;
-            etat = "Combats accessibles";
+            etat = T("Combats accessibles", "Battles available");
         }
         else
         {
@@ -233,7 +256,9 @@ public static class Convertisseur
             // commence à 0, le plus grand index est aussi le nombre de combats déjà gagnés.
             atteint = combats.Max(c => c.BattleIndex);
             if (total is not null) atteint = Math.Min(atteint, total.Value);
-            etat = atteint == total ? "Terminée" : $"En cours, prochain combat : {atteint + 1}";
+            etat = atteint == total
+                ? T("Terminée", "Completed")
+                : T("En cours, prochain combat :", "In progress, next battle:") + $" {atteint + 1}";
         }
 
         return new LigneCampagne { Nom = nom, Type = TypeCampagne(type), Atteint = atteint, Total = total, Etat = etat };
@@ -241,23 +266,30 @@ public static class Convertisseur
 
     private static string TypeCampagne(string type) => type switch
     {
-        "Mirror" => "Miroir",
-        "Elite" => "Élite",
-        "EliteMirror" => "Élite miroir",
+        "Mirror" => T("Miroir", "Mirror"),
+        "Elite" => T("Élite", "Elite"),
+        "EliteMirror" => T("Élite miroir", "Elite Mirror"),
         _ => type
     };
 
     private static string Resume(ReponseJoueur reponse)
     {
         DetailsJoueur? details = reponse.Player?.Details;
-        string texte = $"{details?.Name ?? "Joueur"}, niveau de puissance {details?.PowerLevel ?? 0}";
+        string texte = $"{details?.Name ?? T("Joueur", "Player")}, " +
+                       T("niveau de puissance", "power level") + $" {details?.PowerLevel ?? 0}";
         if (reponse.MetaData?.LastUpdatedOn is > 0 and long maj)
-            texte += $". Données du jeu au {DateLocale(maj)}";
+            texte += T(". Données du jeu au", ". Game data as of") + $" {DateLocale(maj)}";
         if (reponse.MetaData?.ApiKeyExpiresOn is > 0 and long fin)
-            texte += $". Clé valable jusqu'au {DateLocale(fin)}";
+            texte += T(". Clé valable jusqu'au", ". Key valid until") + $" {DateLocale(fin)}";
         return texte + ".";
     }
 
-    private static string DateLocale(long secondes) =>
-        DateTimeOffset.FromUnixTimeSeconds(secondes).ToLocalTime().ToString("dd/MM/yyyy HH:mm");
+    private static string DateLocale(long secondes)
+    {
+        DateTimeOffset date = DateTimeOffset.FromUnixTimeSeconds(secondes).ToLocalTime();
+        // Mois en lettres en anglais : 03/04 n'a pas le même sens au Royaume-Uni et aux États-Unis
+        return Actuelle.Anglais
+            ? date.ToString("d MMM yyyy HH:mm", CultureInfo.InvariantCulture)
+            : date.ToString("dd/MM/yyyy HH:mm");
+    }
 }

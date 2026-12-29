@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -14,34 +13,15 @@ public static class StyleFenetre
     /// <summary>Chaque nom correspond à un fichier Styles\(nom).xaml. Le premier est le style par défaut.</summary>
     public static readonly string[] Noms = { "Imperium", "Chaos", "Xenos" };
 
-    private static readonly string Fichier = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TacticusExport", "style.txt");
+    private const string Fichier = "style.txt";
 
     public static string Lire()
     {
-        try
-        {
-            string nom = File.Exists(Fichier) ? File.ReadAllText(Fichier).Trim() : "";
-            return Noms.Contains(nom) ? nom : Noms[0];
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return Noms[0];
-        }
+        string nom = Preferences.Lire(Fichier);
+        return Noms.Contains(nom) ? nom : Noms[0];
     }
 
-    public static void Enregistrer(string nom)
-    {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(Fichier)!);
-            File.WriteAllText(Fichier, nom);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // Pas grave : le style reste appliqué jusqu'à la fermeture
-        }
-    }
+    public static void Enregistrer(string nom) => Preferences.Enregistrer(Fichier, nom);
 
     public static void Appliquer(string nom, Window fenetre)
     {

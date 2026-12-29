@@ -1,0 +1,52 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Dessinés ici car Windows n'affiche pas les drapeaux des polices emoji -->
+    <DrawingImage x:Key="DrapeauFrancais">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#002654" Geometry="M 0,0 H 20 V 40 H 0 Z" />
+                <GeometryDrawing Brush="#FFFFFF" Geometry="M 20,0 H 40 V 40 H 20 Z" />
+                <GeometryDrawing Brush="#CE1126" Geometry="M 40,0 H 60 V 40 H 40 Z" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <DrawingImage x:Key="DrapeauAnglais">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M 0,0 H 60 V 30 H 0 Z">
+                <GeometryDrawing Brush="#012169" Geometry="M 0,0 H 60 V 30 H 0 Z" />
+                <GeometryDrawing Geometry="M 0,0 L 60,30 M 60,0 L 0,30">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFF" Thickness="6" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <DrawingGroup ClipGeometry="M 30,15 H 60 V 30 Z M 30,15 V 30 H 0 Z M 30,15 H 0 V 0 Z M 30,15 V 0 H 60 Z">
+                    <GeometryDrawing Geometry="M 0,0 L 60,30 M 60,0 L 0,30">
+                        <GeometryDrawing.Pen>
+                            <Pen Brush="#C8102E" Thickness="4" />
+                        </GeometryDrawing.Pen>
+                    </GeometryDrawing>
+                </DrawingGroup>
+                <GeometryDrawing Brush="#FFFFFF" Geometry="F1 M 25,0 H 35 V 30 H 25 Z M 0,10 H 60 V 20 H 0 Z" />
+                <GeometryDrawing Brush="#C8102E" Geometry="F1 M 27,0 H 33 V 30 H 27 Z M 0,12 H 60 V 18 H 0 Z" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Drapeau suivi du nom de la langue -->
+    <DataTemplate x:Key="ChoixAvecDrapeau">
+        <StackPanel Orientation="Horizontal">
+            <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="1" VerticalAlignment="Center"
+                    Margin="0,0,7,0">
+                <Image x:Name="Drapeau" Source="{StaticResource DrapeauFrancais}" Width="22" Height="13" Stretch="Fill" />
+            </Border>
+            <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding}" Value="English">
+                <Setter TargetName="Drapeau" Property="Source" Value="{StaticResource DrapeauAnglais}" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+</ResourceDictionary>

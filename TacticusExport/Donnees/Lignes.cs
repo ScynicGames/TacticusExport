@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using static TacticusExport.Services.Langue;
 
 namespace TacticusExport.Donnees;
 
@@ -8,7 +9,7 @@ public sealed class LignePersonnage
     public required string Nom { get; init; }
     public required string Faction { get; init; }
     public bool Debloque { get; init; }
-    public string DebloqueTexte => Debloque ? "Oui" : "Non";
+    public string DebloqueTexte => Debloque ? T("Oui", "Yes") : T("Non", "No");
 
     public int? Niveau { get; init; }
 
@@ -59,7 +60,7 @@ public sealed class LignePromotion
     public int ShardsPossedes { get; init; }
     public int ShardsRequis { get; init; }
     public bool ShardsMythiques { get; init; }
-    public string Shards => $"{ShardsPossedes}/{ShardsRequis}{(ShardsMythiques ? " (mythiques)" : "")}";
+    public string Shards => $"{ShardsPossedes}/{ShardsRequis}{(ShardsMythiques ? T(" (mythiques)", " (mythic)") : "")}";
 
     /// <summary>Alliance dont les orbes sont utilisés.</summary>
     public required string Alliance { get; init; }
@@ -68,18 +69,22 @@ public sealed class LignePromotion
     public string? RareteOrbes { get; init; }
     public int OrbesPossedes { get; init; }
     public int OrbesRequis { get; init; }
-    public string Orbes => OrbesRequis == 0 ? "aucun" : $"{OrbesPossedes}/{OrbesRequis} {RareteOrbes} ({Alliance})";
+    public string Orbes => OrbesRequis == 0 ? T("aucun", "none") : $"{OrbesPossedes}/{OrbesRequis} {RareteOrbes} ({Alliance})";
 
     public int OrbesManquants => OrbesRequis > OrbesPossedes ? OrbesRequis - OrbesPossedes : 0;
     public bool Pret => OrbesManquants == 0;
-    public string Etat => Pret ? "Prêt" : $"Il manque {OrbesManquants} orbe{(OrbesManquants > 1 ? "s" : "")}";
+    public string Etat => Pret
+        ? T("Prêt", "Ready")
+        : T("Il manque", "Missing") + $" {OrbesManquants} " + T("orbe", "orb") + (OrbesManquants > 1 ? "s" : "");
 }
 
 public sealed class DonneesAffichees
 {
-    public const string NotePromotions =
+    public static string NotePromotions => T(
         "Les orbes sont partagés entre les personnages d'une même alliance : chaque ligne est calculée seule, " +
-        "promouvoir une unité peut donc priver les autres de leurs orbes.";
+        "promouvoir une unité peut donc priver les autres de leurs orbes.",
+        "Orbs are shared between characters of the same alliance: each row is calculated on its own, " +
+        "so promoting one unit may leave the others without orbs.");
 
     public required string Resume { get; init; }
     public required List<LignePersonnage> Personnages { get; init; }
