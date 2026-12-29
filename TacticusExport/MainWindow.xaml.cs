@@ -32,7 +32,12 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        foreach (DataGrid grille in Grilles) grille.Loaded += (_, _) => AjusterColonnes(grille);
+        foreach (DataGrid grille in Grilles)
+        {
+            grille.Loaded += (_, _) => AjusterColonnes(grille);
+            grille.AddHandler(ScrollViewer.ScrollChangedEvent,
+                new ScrollChangedEventHandler((_, e) => OccuperLargeur(grille, e.ViewportWidth)));
+        }
         ChoixLangue.ItemsSource = Langue.Noms;
         ChoixLangue.SelectedIndex = Actuelle.Anglais ? 1 : 0;
         ChoixStyle.ItemsSource = StyleFenetre.Noms;
@@ -87,6 +92,26 @@ public partial class MainWindow : Window
         if (!grille.IsLoaded) return;
 
         Remesurer(grille.Columns.Where(c => c.Width.IsAuto), DataGridLength.Auto);
+        grille.UpdateLayout();
+        Remesurer(grille.Columns.Where(c => c.Width.IsStar), new DataGridLength(1, DataGridLengthUnitType.Star));
+    }
+
+    /// <summary>
+    /// WPF répartit mal la largeur quand la fenêtre rétrécit, quand la barre de défilement apparaît ou quand
+    /// un texte plus long arrive en défilant : il reste une bande vide, ou une colonne est coupée.
+    /// </summary>
+    private static void OccuperLargeur(DataGrid grille, double visible)
+    {
+        if (!grille.IsLoaded || visible <= 0) return;
+
+        bool vide = Math.Abs(grille.Columns.Sum(c => c.ActualWidth) - visible) > 1;
+        List<DataGridColumn> coupees = grille.Columns
+            .Where(c => c.Width.IsAuto && c.Width.DesiredValue > c.ActualWidth + 0.5).ToList();
+        // Dans une fenêtre trop étroite, des colonnes restent coupées : inutile de recommencer sans fin
+        bool resteDeLaPlace = grille.Columns.Any(c => c.Width.IsStar && c.ActualWidth > c.MinWidth + 1);
+        if (!vide && !(coupees.Count > 0 && resteDeLaPlace)) return;
+
+        Remesurer(coupees, DataGridLength.Auto);
         grille.UpdateLayout();
         Remesurer(grille.Columns.Where(c => c.Width.IsStar), new DataGridLength(1, DataGridLengthUnitType.Star));
     }

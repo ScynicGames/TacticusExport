@@ -19,4 +19,10 @@
     <None Update="Donnees\couts-promotion.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- Notices, à la racine du dépôt pour GitHub. Le dossier docs est gardé pour que l'image s'affiche -->
+  <ItemGroup>
+    <None Include="..\README.*.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\docs\*.png" Link="docs\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
